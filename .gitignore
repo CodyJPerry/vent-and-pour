@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env*
+.DS_Store
+*.log
+
+# Solutions and personal notes stay local
+docs/spoilers/
+START-HERE.md
+
+# The prototype can print every solution, so it stays local too
+docs/reference/
+
+# Cody's general Claude Code setup, not part of the game
+.claude/
+claude-guide/
+justfile
+.prettierignore
+
+# Loose copies of planning notes
+/Vent & Pour *.md

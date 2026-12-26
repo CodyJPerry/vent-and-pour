@@ -1,0 +1,35 @@
+# Vent & Pour
+
+A short browser puzzle game. You are a dwarven moldmaker: tip a stone mold, drill a pour hole and vents, then watch the metal fill it or fail.
+
+**Status:** early setup. There is nothing to play yet.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 24 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Then open the address it prints.
+
+## Check it
+
+```sh
+npm run check
+```
+
+This runs the type check, the tests and a production build. GitHub runs the same checks on every change.
+
+## More
+
+- [Implementation brief](docs/BRIEF.md): scope, rules and build order
+- [Design handoff](docs/design/HANDOFF.md): looks, wording, states and motion
+- [Prototype notes](docs/prototype-notes.md): what is kept from the prototype and what is rewritten
+- [Third-party material](THIRD-PARTY.md): fonts, libraries, art and their licenses
+
+## License
+
+[MIT](LICENSE). Third-party material keeps its own license.

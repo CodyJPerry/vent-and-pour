@@ -1,0 +1,51 @@
+:root {
+  --bg: #171413;
+  --ink: #f3e8da;
+  --soft: #c9b8a5;
+  --display: 'Grenze Gotisch', serif;
+  --text: 'Alegreya Sans', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 18px/1.4 var(--text);
+}
+
+.title-page {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.title-page h1 {
+  margin: 0;
+  font: 700 76px/65px var(--display);
+}
+
+.title-page p {
+  margin: 18px 0 0;
+  color: var(--soft);
+}
+
+.stone-block {
+  width: min(320px, 100%);
+  height: 280px;
+}
+
+@media (max-width: 760px) {
+  .title-page h1 {
+    font-size: 54px;
+    line-height: 46px;
+  }
+}
