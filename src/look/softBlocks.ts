@@ -57,8 +57,8 @@ interface FaceSet {
 
 export function softBlocks<Group extends string>(blocks: Iterable<Vec3>, options: SoftBlockOptions<Group>) {
   const { radius, textureSize } = options;
-  const solid = new Map([...blocks].map((block) => [pointKey(...block), block]));
-  const isSolid: IsSolid = (x, y, z) => solid.has(pointKey(x, y, z));
+  const solid = [...blocks];
+  const isSolid = solidLookup(solid);
   // Points across a face, packed closer near the edges where it curves.
   const spacing = [-0.5, -0.5 + radius * 0.45, -0.5 + radius, 0, 0.5 - radius, 0.5 - radius * 0.45, 0.5];
   const last = spacing.length - 1;
@@ -79,7 +79,7 @@ export function softBlocks<Group extends string>(blocks: Iterable<Vec3>, options
   };
 
   const sets = new Map<Group, FaceSet>();
-  for (const block of solid.values()) {
+  for (const block of solid) {
     for (const direction of DIRECTIONS) {
       if (isSolid(...step(block, direction))) continue;
       const group = options.group(block, direction);
@@ -129,6 +129,21 @@ export function softBlocks<Group extends string>(blocks: Iterable<Vec3>, options
   return new Map([...sets].map(([group, set]) => [group, toGeometry(set)]));
 }
 
+/** A yes or no for every spot around the blocks. The mesh asks hundreds of thousands of times, so this must be quick. */
+function solidLookup(blocks: readonly Vec3[]): IsSolid {
+  const low = [0, 1, 2].map((axis) => Math.min(...blocks.map((block) => block[axis])));
+  const size = [0, 1, 2].map((axis) => Math.max(...blocks.map((block) => block[axis])) - low[axis] + 1);
+  const [lowX, lowY, lowZ] = low;
+  const [sizeX, sizeY, sizeZ] = size;
+  const filled = new Uint8Array(sizeX * sizeY * sizeZ);
+  for (const [x, y, z] of blocks) filled[((x - lowX) * sizeY + y - lowY) * sizeZ + z - lowZ] = 1;
+  return (x, y, z) => {
+    const [i, j, k] = [x - lowX, y - lowY, z - lowZ];
+    if (i < 0 || j < 0 || k < 0 || i >= sizeX || j >= sizeY || k >= sizeZ) return false;
+    return filled[(i * sizeY + j) * sizeZ + k] === 1;
+  };
+}
+
 /** How much of a small box around a point is solid, and which way the surface there faces. */
 function sampleSolid(isSolid: IsSolid, point: Vec3, radius: number) {
   const nearest = (n: number) => Math.round(n);
@@ -139,11 +154,9 @@ function sampleSolid(isSolid: IsSolid, point: Vec3, radius: number) {
     for (let y = nearest(point[1] - radius); y <= nearest(point[1] + radius); y++) {
       for (let z = nearest(point[2] - radius); z <= nearest(point[2] + radius); z++) {
         if (!isSolid(x, y, z)) continue;
-        const [inX, inY, inZ] = [
-          overlap(point[0], x, radius),
-          overlap(point[1], y, radius),
-          overlap(point[2], z, radius),
-        ];
+        const inX = overlap(point[0], x, radius);
+        const inY = overlap(point[1], y, radius);
+        const inZ = overlap(point[2], z, radius);
         fullness += inX * inY * inZ;
         normal[0] += facing(point[0], x, radius) * inY * inZ;
         normal[1] += facing(point[1], y, radius) * inX * inZ;

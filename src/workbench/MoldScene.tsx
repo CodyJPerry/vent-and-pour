@@ -6,7 +6,7 @@ import { stoneTextures } from '../look/stoneTextures';
 import type { BlockId } from '../rules/blocks';
 import { FrameMeter } from './FrameMeter';
 import { Rolling } from './Rolling';
-import { StoneMold } from './StoneMold';
+import { SpareParts, StoneMold } from './StoneMold';
 import { type Workbench, moldSize } from './benchState';
 
 const BACKGROUND = '#120e0d';
@@ -50,6 +50,7 @@ export default function MoldScene({ bench, onTap, onFrameRate }: Props) {
       <Rolling lastMove={bench.lastMove}>
         <StoneMold bench={bench} textures={textures} onTap={onTap} />
       </Rolling>
+      <SpareParts />
       {/* Plain ground to catch the shadow until the forge room arrives. */}
       <mesh position={[0, floor, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[reach * 1.3, 56]} />

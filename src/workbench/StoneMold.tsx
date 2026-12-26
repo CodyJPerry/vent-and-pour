@@ -141,6 +141,21 @@ function DrillTile({ engraved, chosen }: { engraved: boolean; chosen: boolean })
   );
 }
 
+/**
+ * One of each part that can appear during play, drawn too small to see. The graphics card prepares a surface the
+ * first time it's drawn, which would otherwise pause the game at the first hole.
+ */
+export function SpareParts() {
+  return (
+    <group scale={0.0001}>
+      <DrillTile engraved chosen={false} />
+      <Shaft from={0} to={1} isPour />
+      <Funnel />
+      <VentPipe />
+    </group>
+  );
+}
+
 function Shaft({ from, to, isPour }: { from: number; to: number; isPour: boolean }) {
   const radius = isPour ? 0.3 : 0.15;
   return (

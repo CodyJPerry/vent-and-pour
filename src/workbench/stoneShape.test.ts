@@ -21,6 +21,12 @@ const EVERY_CUT = RELICS.flatMap(({ id, mold: relicMold }) =>
   Array.from({ length: rowsDeep(relicMold) + 1 }, (_, cut) => ({ id, relicMold, cut })),
 );
 
+test('a finished shape is reused, and a different cut or mold gets its own', () => {
+  expect(shapeStone(mold, 1)).toBe(shapeStone(mold, 1));
+  expect(shapeStone(mold, 1)).not.toBe(shapeStone(mold, 2));
+  expect(shapeStone(mold, 1)).not.toBe(shapeStone(RELICS[0].mold, 1));
+});
+
 test.each(EVERY_CUT)('$id cut at row $cut has no broken or folded surfaces', ({ relicMold, cut }) => {
   let folded = 0;
   for (const geometry of shapeStone(relicMold, cut).values()) {

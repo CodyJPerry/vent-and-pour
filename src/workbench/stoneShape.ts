@@ -1,3 +1,4 @@
+import type { BufferGeometry } from 'three';
 import { softBlocks } from '../look/softBlocks';
 import { type Vec3, noise, random } from '../look/vectors';
 import { type Mold, blockId } from '../rules/blocks';
@@ -12,8 +13,20 @@ export type StonePart = 'rough' | 'sawn' | 'hollow' | 'stain';
 const DEEPEST_DENT = 0.6;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
+type StoneParts = ReadonlyMap<StonePart, BufferGeometry>;
+/** Finished shapes, kept as long as their mold is, so sliding the cut back and forth is instant. */
+const finished = new WeakMap<Mold, Map<number, StoneParts>>();
+
+export function shapeStone(mold: Mold, cut: number): StoneParts {
+  let shapes = finished.get(mold);
+  if (!shapes) finished.set(mold, (shapes = new Map()));
+  let parts = shapes.get(cut);
+  if (!parts) shapes.set(cut, (parts = buildStone(mold, cut)));
+  return parts;
+}
+
 /** The stone around the hollow: one block thick on every side, with the rows in front of the cut removed. */
-export function shapeStone(mold: Mold, cut: number) {
+function buildStone(mold: Mold, cut: number): StoneParts {
   const [columns, height, rows] = moldSize(mold);
   const isHollow = (x: number, y: number, z: number) => mold.hollow.has(blockId([x, y, z]));
 
@@ -40,6 +53,7 @@ export function shapeStone(mold: Mold, cut: number) {
     const size = [columns, height, rows];
     // From 0 at the hollow to 1 on the outside of the stone.
     const outwards = point.map((n, axis) => clamp01(Math.max(-0.5 - n, n - size[axis] + 0.5)));
+    if (outwards.every((n) => n === 0)) return point;
     const [x, y, z] = point;
     const awayFromCut = cut < rows ? clamp01(cut + 0.5 - z) : 1;
     const broad = noise(x * 0.55 + 3, y * 0.55, z * 0.55);
