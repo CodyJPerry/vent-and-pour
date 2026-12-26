@@ -23,12 +23,20 @@ const relic: Relic = {
 };
 const bench = () => scene.current!.bench;
 const press = (key: string, target: Element | Window = window, more = {}) => fireEvent.keyDown(target, { key, ...more });
+const status = () => screen.getByRole('status').textContent;
+const finishPouring = () => act(() => vi.runAllTimers());
 const button = (name: RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
 
 beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
   render(<Workbench relic={relic} />);
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 test('names the relic, its metal and its vents', () => {
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('The Test');
@@ -52,10 +60,41 @@ test('can be played from drilling to a cast relic, then started again', () => {
   act(() => scene.current!.onTap('0,1,0'));
   act(() => scene.current!.onTap('2,1,0'));
   fireEvent.click(button(/Pour/));
-  expect(screen.getByRole('status').textContent).toBe('The pour worked. The Test is cast.');
+  expect(status()).toBe('Pouring. Watch where the metal climbs.');
+  expect(screen.getAllByRole<HTMLButtonElement>('button').every(({ disabled }) => disabled)).toBe(true);
+  expect(screen.getByRole<HTMLInputElement>('slider').disabled).toBe(true);
+  finishPouring();
+  expect(status()).toBe('The pour worked. The Test is cast.');
   expect(button(/Tip left/).disabled).toBe(true);
   fireEvent.click(button(/Cast it again/));
   expect(bench().phase).toBe('planning');
+});
+
+test('a failed pour says why, keeps the hole and can be tried again', () => {
+  act(() => scene.current!.onTap('0,1,0'));
+  fireEvent.click(button(/Pour/));
+  finishPouring();
+  expect(status()).toContain('Trapped air kept the metal out of 1 block.');
+  expect(bench().holes.pour).toBe('0,1,0');
+  act(() => scene.current!.onTap('2,1,0'));
+  expect(button(/Pour/).disabled).toBe(false);
+});
+
+test('reduced motion shows the result almost at once', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  act(() => scene.current!.onTap('0,1,0'));
+  fireEvent.click(button(/Pour/));
+  act(() => vi.advanceTimersByTime(150));
+  expect(bench().phase).toBe('failed');
+});
+
+test('smoke turns on and off with the button or B, and its advice is announced', () => {
+  fireEvent.click(button(/Blow smoke/));
+  expect(status()).toContain('2 dead ends still closed');
+  fireEvent.click(button(/Clear smoke/));
+  expect(status()).toContain('Blow smoke to find the dead ends');
+  press('b');
+  expect(button(/Clear smoke/)).toBeTruthy();
 });
 
 describe('keys', () => {

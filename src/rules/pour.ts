@@ -24,6 +24,12 @@ export interface PourResult {
 export const distanceFromPour = (hollow: Blocks, pour: BlockId) =>
   spread(hollow, [pour], ALL_DIRECTIONS);
 
+/** Blocks the metal can't reach before it sets. */
+export function blocksTooFar(hollow: Blocks, pour: BlockId, metal: Metal): BlockId[] {
+  const distance = distanceFromPour(hollow, pour);
+  return [...hollow.keys()].filter((id) => (distance.get(id) ?? Infinity) > FLOW_LIMIT[metal]);
+}
+
 /** Air rises, so walking back from the holes goes down or sideways, never up. */
 const blocksThatVent = (hollow: Blocks, holes: Holes) =>
   spread(hollow, [holes.pour, ...holes.vents], [DOWN, ...SIDEWAYS]);

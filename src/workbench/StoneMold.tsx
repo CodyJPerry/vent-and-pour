@@ -3,16 +3,26 @@ import { useCallback, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { TextureSet } from '../look/stoneTextures';
 import type { Vec3 } from '../look/vectors';
+import { prefersReducedMotion } from '../motion';
 import { type BlockId, type Position, positionOf } from '../rules/blocks';
 import { checkDrill, drillTargets } from '../rules/drilling';
+import { closedDeadEnds } from '../rules/smoke';
+import { type Workbench, isSmokeShowing, moldSize } from './benchState';
 import { Engraving } from './Engraving';
+import { Bubbles, DeadEndRing, FrostStar } from './marks';
+import { RisingMetal, SpareMetal } from './RisingMetal';
+import { Puff, Smoke } from './Smoke';
+import { ringBlocks } from './smokeRings';
+import { frostedBlocks } from './statusText';
 import { shapeStone } from './stoneShape';
-import { type Workbench, moldSize } from './benchState';
 
 /** A finger moves a little while tapping. Anything further is a swipe. */
 const TAP_PIXELS = 8;
 /** Keeps the drill tiles just clear of the stone. */
 const TILE_LIFT = 0.03;
+const RING_LIFT = 0.12;
+/** A ring and a frost star in one block each take half of it, or they'd blur into one shape. */
+const SHARED = { scale: 0.65, shift: 0.24 };
 
 interface Props {
   bench: Workbench;
@@ -49,6 +59,25 @@ export function StoneMold({ bench, textures, onTap }: Props) {
   const drillSpots = useMemo(() => drillTargets(mold), [mold]);
   const drilled = [...(holes.pour ? [holes.pour] : []), ...holes.vents];
 
+  const closedEnds = useMemo(
+    () => (isSmokeShowing(bench) ? closedDeadEnds(mold.hollow, holes) : []),
+    [bench, mold, holes],
+  );
+  const smokyBlocks = new Set(closedEnds.flat());
+  const rings = ringBlocks(mold, closedEnds);
+  const rowOf = (block: BlockId) => positionOf(mold.hollow, block)[2];
+  /** Where each dead end meets the cut, so it's marked inside the hollow too. */
+  const ringsOnCut = closedEnds.flatMap((end, i) => {
+    const onCut = end.filter((block) => rowOf(block) === cut);
+    if (!onCut.length) return [];
+    return [onCut.includes(rings[i]) ? rings[i] : onCut[Math.floor(onCut.length / 2)]];
+  });
+
+  const isShown = (block: BlockId) => rowOf(block) <= cut;
+  const trapped = bench.phase === 'failed' ? (bench.result?.trappedAir ?? []) : [];
+  const frosted =
+    bench.phase === 'failed' ? (bench.result?.setShort ?? []) : bench.phase === 'planning' ? frostedBlocks(bench) : [];
+
   return (
     <group position={center}>
       <mesh geometry={parts.get('rough')} castShadow receiveShadow>
@@ -82,7 +111,11 @@ export function StoneMold({ bench, textures, onTap }: Props) {
         if (z > cut) return null;
         return (
           <group key={block} position={[x, top + TILE_LIFT, z]} {...tappable(block)}>
-            <DrillTile engraved={checkDrill(mold, block) === 'engraved'} chosen={bench.cursor === block} />
+            <DrillTile
+              engraved={checkDrill(mold, block) === 'engraved'}
+              chosen={bench.cursor === block}
+              smoky={smokyBlocks.has(block)}
+            />
           </group>
         );
       })}
@@ -106,6 +139,49 @@ export function StoneMold({ bench, textures, onTap }: Props) {
           </group>
         );
       })}
+
+      {/* These show whichever row is cut, so no dead end stays hidden. */}
+      {rings.map((block) => {
+        const [x, , z] = positionOf(mold.hollow, block);
+        return (
+          <group key={block} position={[x, top + RING_LIFT, z]} {...tappable(block)}>
+            <DeadEndRing />
+          </group>
+        );
+      })}
+      {ringsOnCut.map((block) => {
+        const [x, y, z] = positionOf(mold.hollow, block);
+        const isShared = frosted.includes(block);
+        return (
+          <group
+            key={block}
+            position={[x, y + (isShared ? SHARED.shift : 0.08), z + 0.35]}
+            scale={isShared ? SHARED.scale : 1}
+          >
+            <DeadEndRing standing />
+          </group>
+        );
+      })}
+      <RisingMetal bench={bench} />
+      {trapped.filter(isShown).map((block) => (
+        <group key={block} position={positionOf(mold.hollow, block)}>
+          <Bubbles />
+        </group>
+      ))}
+      {frosted.filter(isShown).map((block) => {
+        const [x, y, z] = positionOf(mold.hollow, block);
+        const isShared = ringsOnCut.includes(block);
+        return (
+          <group
+            key={block}
+            position={isShared ? [x, y - SHARED.shift, z + 0.35] : [x, y, z]}
+            scale={isShared ? SHARED.scale : 1}
+          >
+            <FrostStar />
+          </group>
+        );
+      })}
+      {bench.smoke === 'rising' && bench.phase === 'planning' && !prefersReducedMotion() && <Smoke mold={mold} />}
     </group>
   );
 }
@@ -115,8 +191,8 @@ function showCrosshair(on: boolean) {
 }
 
 /** Marks a column on top of the stone. Engraved ones are hatched, so the shape says no as well as the color. */
-function DrillTile({ engraved, chosen }: { engraved: boolean; chosen: boolean }) {
-  const color = chosen ? '#ffc37a' : engraved ? '#b9842a' : '#a97f5c';
+function DrillTile({ engraved, chosen, smoky = false }: { engraved: boolean; chosen: boolean; smoky?: boolean }) {
+  const color = chosen ? '#ffc37a' : engraved ? '#b9842a' : smoky ? '#6b4d3a' : '#a97f5c';
   return (
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
@@ -152,6 +228,10 @@ export function SpareParts() {
       <Shaft from={0} to={1} isPour />
       <Funnel />
       <VentPipe />
+      <DeadEndRing />
+      <Bubbles />
+      <Puff />
+      <SpareMetal />
     </group>
   );
 }

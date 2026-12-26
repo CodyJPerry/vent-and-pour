@@ -22,7 +22,7 @@ const QUARTER_TURN: Record<Move, (p: Position) => Position> = {
   turnRight: ([x, y, z]) => [-z, y, x],
 };
 
-const isTurn = (move: Move): move is Turn => move === 'turnLeft' || move === 'turnRight';
+export const isTurn = (move: Move): move is Turn => move === 'turnLeft' || move === 'turnRight';
 
 /** Moves the mold and its holes together. Tipping clears the holes; turning keeps them. */
 export function moveMold(mold: Mold, holes: PlannedHoles, move: Move): { mold: Mold; holes: PlannedHoles } {

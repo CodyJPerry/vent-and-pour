@@ -2,9 +2,12 @@ import { type PointerEvent, useEffect, useReducer, useRef } from 'react';
 import type { Relic } from '../relics';
 import type { Metal } from '../rules/pour';
 import type { Move, Tip, Turn } from '../rules/moving';
+import { prefersReducedMotion } from '../motion';
 import MoldScene from './MoldScene';
 import { shortcutFor } from './shortcuts';
-import { type Workbench as Bench, openWorkbench, rowsDeep, statusText, workbenchReducer } from './benchState';
+import { type Workbench as Bench, isSmokeShowing, openWorkbench, rowsDeep, workbenchReducer } from './benchState';
+import { pourSeconds } from './fillTiming';
+import { statusText } from './statusText';
 import './workbench.css';
 
 const METAL_FACT: Record<Metal, string> = {
@@ -22,7 +25,7 @@ const TURNS: { move: Turn; label: string; icon: string }[] = [
   { move: 'turnLeft', label: 'Turn counterclockwise, keeping holes (E)', icon: 'M20 12a8 8 0 1 1-3-6.2M20 4v4.5h-4.5' },
 ];
 const MOLD_LABEL =
-  'Stone mold. Arrow keys choose a spot, Space drills, A W S D tip, Q and E turn, bracket keys move the cut, P pours.';
+  'Stone mold. Arrow keys choose a spot, Space drills, A W S D tip, Q and E turn, bracket keys move the cut, B blows smoke, P pours.';
 const SWIPE_PIXELS = 70;
 
 /** Add ?fps to the address to see the frame rate. */
@@ -48,7 +51,16 @@ export default function Workbench({ relic }: { relic: Relic }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const isCast = bench.phase === 'cast';
+  const { phase, mold, result } = bench;
+  useEffect(() => {
+    if (phase !== 'pouring' || !result) return;
+    const wait = pourSeconds(mold, result, prefersReducedMotion()) * 1000;
+    const timer = setTimeout(() => dispatch({ type: 'finishPour' }), wait);
+    return () => clearTimeout(timer);
+  }, [phase, mold, result]);
+
+  const isCast = phase === 'cast';
+  const isLocked = isCast || phase === 'pouring';
   const canPour = bench.phase === 'planning' && bench.holes.pour !== null;
   const pressMainButton = () => {
     dispatch({ type: isCast ? 'startAgain' : 'pour' });
@@ -86,9 +98,17 @@ export default function Workbench({ relic }: { relic: Relic }) {
           {statusText(bench)}
         </p>
         <div className="tools">
-          <MoveButtons title="Tip" label="Tip the mold" moves={TIPS} disabled={isCast} onMove={move} />
-          <MoveButtons title="Turn" label="Turn the mold" moves={TURNS} disabled={isCast} onMove={move} />
-          <CutSlider bench={bench} disabled={isCast} onCut={(row) => dispatch({ type: 'cut', row })} />
+          <MoveButtons title="Tip" label="Tip the mold" moves={TIPS} disabled={isLocked} onMove={move} />
+          <MoveButtons title="Turn" label="Turn the mold" moves={TURNS} disabled={isLocked} onMove={move} />
+          <CutSlider bench={bench} disabled={isLocked} onCut={(row) => dispatch({ type: 'cut', row })} />
+          <button
+            className="smoke-button"
+            title="Smoke (B)"
+            disabled={isLocked}
+            onClick={() => dispatch({ type: 'toggleSmoke' })}
+          >
+            {isSmokeShowing(bench) ? 'Clear smoke' : 'Blow smoke'}
+          </button>
           <button className="main-button" disabled={!isCast && !canPour} onClick={pressMainButton}>
             {isCast ? 'Cast it again' : 'Pour'}
           </button>

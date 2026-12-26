@@ -147,6 +147,11 @@
     color: var(--go-ink);
   }
 
+  .smoke-button:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
   .main-button:hover:not(:disabled) {
     filter: brightness(1.1);
   }
@@ -156,6 +161,22 @@
   width: 210px;
   height: 44px;
   accent-color: var(--go);
+}
+
+/* As wide as its longer label, so the controls don't shift when it changes. */
+.smoke-button {
+  min-width: 148px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.smoke-button:disabled {
+  opacity: 0.45;
 }
 
 .main-button {
@@ -232,9 +253,13 @@
     height: 44px;
   }
 
-  .cut,
-  .main-button {
+  .cut {
     flex: 1 0 100%;
+  }
+
+  .smoke-button,
+  .main-button {
+    flex: 1;
   }
 
   .cut input {

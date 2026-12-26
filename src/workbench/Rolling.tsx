@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { Vec3 } from '../look/vectors';
+import { prefersReducedMotion } from '../motion';
 import type { Move } from '../rules/moving';
 import type { Workbench } from './benchState';
 
@@ -18,8 +19,6 @@ const AXIS: Record<Move, Vec3> = {
   turnLeft: [0, 1, 0],
   turnRight: [0, -1, 0],
 };
-
-const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The rules move the mold at once. This shows it rolling in from where it was. */
 export function Rolling({ lastMove, children }: { lastMove: Workbench['lastMove']; children: ReactNode }) {

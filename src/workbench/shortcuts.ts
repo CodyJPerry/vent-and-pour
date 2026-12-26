@@ -7,6 +7,7 @@ const SHORTCUTS: Record<string, Action> = {
   s: { type: 'move', move: 'toward' },
   q: { type: 'move', move: 'turnRight' },
   e: { type: 'move', move: 'turnLeft' },
+  b: { type: 'toggleSmoke' },
   p: { type: 'pour' },
   '[': { type: 'cutBy', rows: -1 },
   ']': { type: 'cutBy', rows: 1 },

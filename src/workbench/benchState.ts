@@ -1,10 +1,11 @@
 import type { Relic } from '../relics';
 import { type BlockId, type Mold, positionOf } from '../rules/blocks';
 import { checkDrill, drillTarget, drillTargets } from '../rules/drilling';
-import { type Move, NO_HOLES, type PlannedHoles, moveMold } from '../rules/moving';
+import { type Move, NO_HOLES, type PlannedHoles, isTurn, moveMold } from '../rules/moving';
 import { type PourResult, pourMetal } from '../rules/pour';
 
-export type Phase = 'planning' | 'failed' | 'cast';
+/** While pouring, the result is already known but not yet shown. */
+export type Phase = 'planning' | 'pouring' | 'failed' | 'cast';
 
 export interface Workbench {
   readonly relic: Relic;
@@ -16,6 +17,8 @@ export interface Workbench {
   readonly cursor: BlockId | null;
   readonly phase: Phase;
   readonly result: PourResult | null;
+  /** `rising` until the mold turns: after that only the marks are left. */
+  readonly smoke: 'none' | 'rising' | 'settled';
   /** Why something just happened, or why it didn't. */
   readonly note: string;
   /** The count makes two identical moves in a row look different to the animation. */
@@ -29,7 +32,9 @@ export type Action =
   | { type: 'cutBy'; rows: number }
   | { type: 'moveCursor'; columns: number; rows: number }
   | { type: 'tapCursor' }
+  | { type: 'toggleSmoke' }
   | { type: 'pour' }
+  | { type: 'finishPour' }
   | { type: 'startAgain' };
 
 export function moldSize(mold: Mold): [columns: number, height: number, rows: number] {
@@ -48,12 +53,14 @@ export const openWorkbench = (relic: Relic): Workbench => ({
   cursor: null,
   phase: 'planning',
   result: null,
+  smoke: 'none',
   note: '',
   lastMove: null,
 });
 
 /** Every change to the workbench. Actions run one after another, so quick taps never see old state. */
 export function workbenchReducer(bench: Workbench, action: Action): Workbench {
+  if (bench.phase === 'pouring') return action.type === 'finishPour' ? finishPour(bench) : bench;
   if (action.type === 'startAgain') return openWorkbench(bench.relic);
   if (bench.phase === 'cast') return bench;
   switch (action.type) {
@@ -69,8 +76,12 @@ export function workbenchReducer(bench: Workbench, action: Action): Workbench {
       return cutTo(bench, bench.cut + action.rows);
     case 'moveCursor':
       return moveCursor(bench, action.columns, action.rows);
+    case 'toggleSmoke':
+      return { ...replan(bench), smoke: isSmokeShowing(bench) ? 'none' : 'rising' };
     case 'pour':
       return pour(bench);
+    case 'finishPour':
+      return bench;
   }
 }
 
@@ -109,6 +120,7 @@ function move(bench: Workbench, step: Move): Workbench {
     holes,
     cut: middleRow(mold),
     cursor: null,
+    smoke: isTurn(step) && bench.smoke !== 'none' ? 'settled' : 'none',
     note: lostHoles || lostVents ? 'A new side is up, so the old holes are gone.' : '',
     lastMove: { move: step, count: (bench.lastMove?.count ?? 0) + 1 },
   };
@@ -147,8 +159,25 @@ function pour(bench: Workbench): Workbench {
   const { pour: pourHole, vents } = bench.holes;
   if (bench.phase !== 'planning' || !pourHole) return bench;
   const result = pourMetal(bench.mold.hollow, { pour: pourHole, vents }, bench.relic.metal);
-  return { ...bench, phase: result.ok ? 'cast' : 'failed', result, note: '', cursor: null };
+  return { ...bench, phase: 'pouring', result, note: '', cursor: null };
 }
+
+function finishPour(bench: Workbench): Workbench {
+  const { result, mold } = bench;
+  if (!result) return bench;
+  if (result.ok) return { ...bench, phase: 'cast' };
+  return { ...bench, phase: 'failed', cut: worstRow(mold, [...result.trappedAir, ...result.setShort]) };
+}
+
+/** The row with the most blocks the metal didn't fill. */
+function worstRow(mold: Mold, unfilled: readonly BlockId[]): number {
+  const rows = unfilled.map((id) => positionOf(mold.hollow, id)[2]);
+  const countIn = (row: number) => rows.filter((other) => other === row).length;
+  return rows.reduce((worst, row) => (countIn(row) > countIn(worst) ? row : worst));
+}
+
+/** A failed pour hides the smoke marks behind its own until the player changes something. */
+export const isSmokeShowing = (bench: Workbench) => bench.smoke !== 'none' && bench.phase === 'planning';
 
 /** Back to choosing holes, which are kept. */
 const replan = (bench: Workbench): Workbench => ({ ...bench, phase: 'planning', result: null, note: '' });
@@ -156,23 +185,3 @@ const replan = (bench: Workbench): Workbench => ({ ...bench, phase: 'planning', 
 /** Leaves the cut alone unless the block's row has been cut away. */
 const cutShowing = (bench: Workbench, block: BlockId) =>
   Math.max(bench.cut, positionOf(bench.mold.hollow, block)[2]);
-
-export function statusText(bench: Workbench): string {
-  const { result, relic, holes } = bench;
-  if (bench.phase === 'cast') return `The pour worked. ${relic.name} is cast.`;
-  if (bench.phase === 'failed' && result) {
-    const reasons = ['The pour failed.'];
-    if (result.trappedAir.length) {
-      reasons.push(`Trapped air kept the metal out of ${blocks(result.trappedAir.length)}. It needs a way up and out.`);
-    }
-    if (result.setShort.length) {
-      reasons.push(`The iron set ${blocks(result.setShort.length)} short. Pour closer to the far end.`);
-    }
-    return reasons.join(' ');
-  }
-  if (bench.note) return bench.note;
-  if (!holes.pour) return 'Look inside, then pick where to pour.';
-  if (holes.vents.length < relic.vents) return 'Now pick where the air gets out, or pour as it is.';
-  return 'Holes are drilled. Pour when you’re ready.';
-}
-const blocks = (count: number) => `${count} ${count === 1 ? 'block' : 'blocks'}`;

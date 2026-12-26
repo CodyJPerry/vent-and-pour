@@ -11,6 +11,9 @@ const logicFiles = [
   'relics.ts',
   'solver.ts',
   'workbench/benchState.ts',
+  'workbench/fillTiming.ts',
+  'workbench/smokeRings.ts',
+  'workbench/statusText.ts',
   ...readdirSync(join(SRC, 'rules')).map((name) => `rules/${name}`),
 ].filter((path) => !path.includes('.test.'));
 

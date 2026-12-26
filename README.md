@@ -2,7 +2,7 @@
 
 A short browser puzzle game. You are a dwarven moldmaker: tip a stone mold, drill a pour hole and vents, then watch the metal fill it or fail.
 
-**Status:** in progress. You can tip, cut, drill and pour one relic at a time. The Horseshoe opens first.
+**Status:** in progress. You can tip, cut, drill, blow smoke and pour one relic at a time. The Horseshoe opens first.
 
 ## Run it
 
