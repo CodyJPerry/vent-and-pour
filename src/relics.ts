@@ -157,3 +157,13 @@ export const RELICS: readonly Relic[] = [
     ),
   },
 ];
+
+/** The relics after this one are built in DEV-195. */
+const LAST_FOR_NOW = 'candle';
+
+/** The relic to offer after this one, or null when there are no more for now. */
+export function nextRelic({ id }: Relic): Relic | null {
+  const next = RELICS.findIndex((relic) => relic.id === id) + 1;
+  const last = RELICS.findIndex((relic) => relic.id === LAST_FOR_NOW);
+  return next > 0 && next <= last ? RELICS[next] : null;
+}

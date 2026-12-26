@@ -30,7 +30,7 @@ const button = (name: RegExp) => screen.getByRole<HTMLButtonElement>('button', {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
-  render(<Workbench relic={relic} />);
+  render(<Workbench relic={relic} onward={{ address: '#/next', label: 'Next: The Other', isLast: false }} />);
 });
 afterEach(() => {
   cleanup();
@@ -66,8 +66,10 @@ test('can be played from drilling to a cast relic, then started again', () => {
   finishPouring();
   expect(status()).toBe('The pour worked. The Test is cast.');
   expect(button(/Tip left/).disabled).toBe(true);
+  expect(screen.getByRole('link', { name: 'Next: The Other' }).getAttribute('href')).toBe('#/next');
   fireEvent.click(button(/Cast it again/));
   expect(bench().phase).toBe('planning');
+  expect(screen.queryByRole('link')).toBeNull();
 });
 
 test('a failed pour says why, keeps the hole and can be tried again', () => {
@@ -122,6 +124,15 @@ describe('keys', () => {
     press('ArrowRight');
     press(' ', button(/Tip left/));
     expect(bench().holes.pour).toBeNull();
+  });
+
+  test('Enter follows the link to the next relic', () => {
+    act(() => scene.current!.onTap('0,1,0'));
+    act(() => scene.current!.onTap('2,1,0'));
+    press('p');
+    finishPouring();
+    // False would mean the game took the key, so the browser would ignore the link.
+    expect(press('Enter', screen.getByRole('link'))).toBe(true);
   });
 
   test('choosing a spot after pressing a button lets Space drill it', () => {

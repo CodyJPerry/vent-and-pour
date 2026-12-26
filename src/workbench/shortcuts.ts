@@ -28,8 +28,8 @@ export function shortcutFor(event: KeyboardEvent): Action | null {
   if (!action || (event.repeat && !HOLD_TO_REPEAT.includes(action.type))) return null;
 
   const focused = event.target instanceof Element ? event.target : null;
-  // The slider moves with the arrow keys, and buttons are pressed with Space and Enter.
+  // The slider moves with the arrow keys, and buttons and links are pressed with Space or Enter.
   if (key.startsWith('arrow') && focused?.closest('input')) return null;
-  if (action.type === 'tapCursor' && focused?.closest('button, input')) return null;
+  if (action.type === 'tapCursor' && focused?.closest('button, input, a')) return null;
   return action;
 }

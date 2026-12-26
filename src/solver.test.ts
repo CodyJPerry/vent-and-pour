@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { RELICS, moldFrom } from './relics';
 import { ALL_DIRECTIONS, spread } from './rules/blocks';
+import { pourMetal } from './rules/pour';
 import { allDrillings, solve } from './solver';
 
 /**
@@ -46,6 +47,15 @@ describe.each(EXPECTED)('$id', ({ id, ...expected }) => {
     const [firstBlock] = hollow.keys();
     expect(spread(hollow, [firstBlock], ALL_DIRECTIONS).size).toBe(hollow.size);
   });
+});
+
+test('the Hammer teaches the cooling limit without being tipped', () => {
+  const hammer = RELICS.find(({ id }) => id === 'hammer')!;
+  const { hollow } = hammer.mold;
+  const pours = allDrillings(hammer.mold, hammer.vents).map((holes) => pourMetal(hollow, holes, 'iron'));
+  const count = (matches: (pour: (typeof pours)[number]) => boolean) => pours.filter(matches).length;
+  expect(count(({ ok }) => ok)).toBeGreaterThan(0);
+  expect(count(({ setShort }) => setShort.length > 0)).toBeGreaterThan(0);
 });
 
 test('drillings use no more vents than allowed, and never repeat a hole', () => {

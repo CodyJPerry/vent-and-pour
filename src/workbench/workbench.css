@@ -147,7 +147,7 @@
     color: var(--go-ink);
   }
 
-  .smoke-button:hover:not(:disabled) {
+  .second-button:hover:not(:disabled) {
     background: var(--ink);
     color: var(--bg);
   }
@@ -164,7 +164,7 @@
 }
 
 /* As wide as its longer label, so the controls don't shift when it changes. */
-.smoke-button {
+.second-button {
   min-width: 148px;
   min-height: 48px;
   padding: 0 22px;
@@ -175,11 +175,13 @@
   font-weight: 800;
 }
 
-.smoke-button:disabled {
+.second-button:disabled {
   opacity: 0.45;
 }
 
 .main-button {
+  display: grid;
+  place-items: center;
   min-height: 48px;
   padding: 0 28px;
   border: 0;
@@ -188,6 +190,9 @@
   color: var(--go-ink);
   font-size: 19px;
   font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
 }
 
 .main-button:disabled {
@@ -257,9 +262,11 @@
     flex: 1 0 100%;
   }
 
-  .smoke-button,
+  .second-button,
   .main-button {
     flex: 1;
+    padding: 0 10px;
+    font-size: 17px;
   }
 
   .cut input {

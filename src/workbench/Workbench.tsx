@@ -31,7 +31,15 @@ const SWIPE_PIXELS = 70;
 /** Add ?fps to the address to see the frame rate. */
 const SHOW_FRAME_RATE = new URLSearchParams(location.search).has('fps');
 
-export default function Workbench({ relic }: { relic: Relic }) {
+interface Props {
+  relic: Relic;
+  /** Where to go once the relic is cast. */
+  onward: { address: string; label: string; isLast: boolean };
+  /** Puts keyboard focus on the mold as the workbench opens. */
+  focusMold?: boolean;
+}
+
+export default function Workbench({ relic, onward, focusMold = false }: Props) {
   const [bench, dispatch] = useReducer(workbenchReducer, relic, openWorkbench);
   const stage = useRef<HTMLDivElement>(null);
   const frameRate = useRef<HTMLParagraphElement>(null);
@@ -51,6 +59,10 @@ export default function Workbench({ relic }: { relic: Relic }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  useEffect(() => {
+    if (focusMold) stage.current?.focus({ preventScroll: true });
+  }, [focusMold]);
+
   const { phase, mold, result } = bench;
   useEffect(() => {
     if (phase !== 'pouring' || !result) return;
@@ -62,9 +74,9 @@ export default function Workbench({ relic }: { relic: Relic }) {
   const isCast = phase === 'cast';
   const isLocked = isCast || phase === 'pouring';
   const canPour = bench.phase === 'planning' && bench.holes.pour !== null;
-  const pressMainButton = () => {
+  const pourOrStartAgain = () => {
     dispatch({ type: isCast ? 'startAgain' : 'pour' });
-    // The button turns off after most presses, which would drop keyboard focus.
+    // The button turns off or disappears, which would drop keyboard focus.
     stage.current?.focus({ preventScroll: true });
   };
 
@@ -96,22 +108,37 @@ export default function Workbench({ relic }: { relic: Relic }) {
       <footer className="controls">
         <p className="status" role="status" data-strong={bench.phase !== 'planning' || bench.note !== ''}>
           {statusText(bench)}
+          {isCast && onward.isLast && ' That’s the last relic for now.'}
         </p>
         <div className="tools">
           <MoveButtons title="Tip" label="Tip the mold" moves={TIPS} disabled={isLocked} onMove={move} />
           <MoveButtons title="Turn" label="Turn the mold" moves={TURNS} disabled={isLocked} onMove={move} />
           <CutSlider bench={bench} disabled={isLocked} onCut={(row) => dispatch({ type: 'cut', row })} />
-          <button
-            className="smoke-button"
-            title="Smoke (B)"
-            disabled={isLocked}
-            onClick={() => dispatch({ type: 'toggleSmoke' })}
-          >
-            {isSmokeShowing(bench) ? 'Clear smoke' : 'Blow smoke'}
-          </button>
-          <button className="main-button" disabled={!isCast && !canPour} onClick={pressMainButton}>
-            {isCast ? 'Cast it again' : 'Pour'}
-          </button>
+          {isCast ? (
+            <>
+              <button key="again" className="second-button" onClick={pourOrStartAgain}>
+                Cast it again
+              </button>
+              <a key="onward" className="main-button" href={onward.address}>
+                {onward.label}
+              </a>
+            </>
+          ) : (
+            <>
+              <button
+                key="smoke"
+                className="second-button"
+                title="Smoke (B)"
+                disabled={isLocked}
+                onClick={() => dispatch({ type: 'toggleSmoke' })}
+              >
+                {isSmokeShowing(bench) ? 'Clear smoke' : 'Blow smoke'}
+              </button>
+              <button key="pour" className="main-button" disabled={!canPour} onClick={pourOrStartAgain}>
+                Pour
+              </button>
+            </>
+          )}
         </div>
       </footer>
     </main>
