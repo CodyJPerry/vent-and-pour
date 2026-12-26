@@ -2,7 +2,7 @@
 
 A short browser puzzle game. You are a dwarven moldmaker: tip a stone mold, drill a pour hole and vents, then watch the metal fill it or fail.
 
-**Status:** early setup. There is nothing to play yet.
+**Status:** in progress. You can tip, cut, drill and pour one relic at a time. The Horseshoe opens first.
 
 ## Run it
 
@@ -14,6 +14,8 @@ npm run dev
 ```
 
 Then open the address it prints.
+
+To measure speed, add `?fps` to the address. To play on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the Network address it prints.
 
 ## Check it
 

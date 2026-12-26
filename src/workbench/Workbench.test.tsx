@@ -1,0 +1,133 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { type Relic, moldFrom } from '../relics';
+import type { Workbench as Bench } from './benchState';
+import Workbench from './Workbench';
+
+// The test browser can't draw 3D, so the scene only reports what it was given.
+const scene = vi.hoisted(() => ({ current: null as null | { bench: Bench; onTap: (block: string) => void } }));
+vi.mock('./MoldScene', () => ({
+  default: (props: { bench: Bench; onTap: (block: string) => void }) => {
+    scene.current = props;
+    return null;
+  },
+}));
+
+const relic: Relic = {
+  id: 'test',
+  name: 'The Test',
+  tier: 'Easy',
+  metal: 'bronze',
+  vents: 1,
+  mold: moldFrom([['#.#', '...'], ['###', '#..']]),
+};
+const bench = () => scene.current!.bench;
+const press = (key: string, target: Element | Window = window, more = {}) => fireEvent.keyDown(target, { key, ...more });
+const button = (name: RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
+
+beforeEach(() => {
+  render(<Workbench relic={relic} />);
+});
+afterEach(cleanup);
+
+test('names the relic, its metal and its vents', () => {
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('The Test');
+  expect(screen.getByText('Bronze flows anywhere')).toBeTruthy();
+  expect(screen.getByText('Vents 0 of 1')).toBeTruthy();
+});
+
+test('several taps before the next draw all count, in order', () => {
+  const { onTap } = scene.current!;
+  act(() => {
+    onTap('0,1,0');
+    onTap('2,1,0');
+    onTap('0,1,0');
+    onTap('1,0,0');
+  });
+  expect(bench().holes).toEqual({ pour: '1,0,0', vents: ['2,1,0'] });
+});
+
+test('can be played from drilling to a cast relic, then started again', () => {
+  expect(button(/Pour/).disabled).toBe(true);
+  act(() => scene.current!.onTap('0,1,0'));
+  act(() => scene.current!.onTap('2,1,0'));
+  fireEvent.click(button(/Pour/));
+  expect(screen.getByRole('status').textContent).toBe('The pour worked. The Test is cast.');
+  expect(button(/Tip left/).disabled).toBe(true);
+  fireEvent.click(button(/Cast it again/));
+  expect(bench().phase).toBe('planning');
+});
+
+describe('keys', () => {
+  test('tip, turn, cut and pour', () => {
+    press('A');
+    expect(bench().lastMove?.move).toBe('left');
+    press('q');
+    expect(bench().lastMove?.move).toBe('turnRight');
+    const before = bench().cut;
+    press('[');
+    expect(bench().cut).toBe(before - 1);
+    press('ArrowRight');
+    press(' ');
+    expect(bench().holes.pour).not.toBeNull();
+    press('p');
+    expect(bench().phase).not.toBe('planning');
+  });
+
+  test('arrows on the cut slider leave the drill spot alone', () => {
+    press('ArrowLeft', screen.getByRole('slider'));
+    expect(bench().cursor).toBeNull();
+  });
+
+  test('Space on a button presses only that button', () => {
+    press('ArrowRight');
+    press(' ', button(/Tip left/));
+    expect(bench().holes.pour).toBeNull();
+  });
+
+  test('choosing a spot after pressing a button lets Space drill it', () => {
+    button(/Tip left/).focus();
+    press('ArrowRight', document.activeElement!);
+    press(' ', document.activeElement!);
+    expect(bench().holes.pour).not.toBeNull();
+  });
+
+  test('browser shortcuts and held letters are left alone', () => {
+    press('d', window, { metaKey: true });
+    press('d', window, { repeat: true });
+    expect(bench().lastMove).toBeNull();
+  });
+});
+
+test('the cut slider says which row is open', () => {
+  const slider = screen.getByRole('slider');
+  fireEvent.change(slider, { target: { value: '0' } });
+  expect(bench().cut).toBe(2);
+  expect(slider.getAttribute('aria-valuetext')).toBe('Whole stone');
+  fireEvent.change(slider, { target: { value: '2' } });
+  expect(bench().cut).toBe(0);
+  expect(slider.getAttribute('aria-valuetext')).toBe('Row 2 of 2');
+});
+
+describe('swiping', () => {
+  const swipe = (x: number, y: number) => {
+    const stage = screen.getByRole('application');
+    fireEvent.pointerDown(stage, { clientX: 200, clientY: 200, isPrimary: true });
+    fireEvent.pointerUp(stage, { clientX: 200 + x, clientY: 200 + y, isPrimary: true });
+  };
+
+  test.each([
+    ['left', -90, 10],
+    ['right', 90, 10],
+    ['away', 10, -90],
+    ['toward', 10, 90],
+  ])('%s tips the mold that way', (move, x, y) => {
+    swipe(x, y);
+    expect(bench().lastMove?.move).toBe(move);
+  });
+
+  test('a short drag does nothing', () => {
+    swipe(40, 0);
+    expect(bench().lastMove).toBeNull();
+  });
+});

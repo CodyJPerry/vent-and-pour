@@ -6,10 +6,11 @@ import { expect, test } from 'vitest';
 const SRC = import.meta.dirname;
 const IMPORT = /(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g;
 
-/** The rules, relics and solver must run without React, Three.js or a browser. */
+/** The rules, relics, solver and workbench state must run without React, Three.js or a browser. */
 const logicFiles = [
   'relics.ts',
   'solver.ts',
+  'workbench/benchState.ts',
   ...readdirSync(join(SRC, 'rules')).map((name) => `rules/${name}`),
 ].filter((path) => !path.includes('.test.'));
 
