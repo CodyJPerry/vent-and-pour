@@ -34,9 +34,9 @@ Figures come from `check.ts`, which tries every drilling from all six sides. A l
 | Hammer | Easy | Iron, 1 | 6 of 6 | 29% | Iron's 9-block limit, alone |
 | Candlestand | Medium | Bronze, 1 | 2 of 6 | 12% | Engraving rules out four sides |
 | Gate Key | Medium | Iron, 1 | 2 of 6 | 10% | As it starts, iron always sets short |
-| Sword | Medium | Iron, 1 | 1 of 6 | 2% | The hardest medium relic: only one side works |
+| Sword | Hard | Iron, 1 | 1 of 6 | 2% | The vents and the iron's reach pull against each other |
 | Helm | Hard | Iron, 2 | 1 of 6 | 0.05% | Three dead ends, three holes |
-| Dragon | Hard | Iron, 2 | 1 of 6 | 0.02% | Showpiece |
+| Dragon | Hard | Iron, 2 | 1 of 6 | 0.02% | Showpiece: everything at once |
 
 ## Tokens
 

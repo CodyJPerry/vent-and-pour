@@ -113,7 +113,7 @@ export const RELICS: readonly Relic[] = [
   {
     id: 'sword',
     name: 'The Sword',
-    tier: 'Medium',
+    tier: 'Hard',
     metal: 'iron',
     vents: 1,
     mold: moldFrom(

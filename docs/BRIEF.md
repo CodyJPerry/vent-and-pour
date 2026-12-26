@@ -53,7 +53,7 @@ Shapes, engraving and commissions are in `src/lib/levels.ts`. Layers run top to 
 | 3 | hammer | Easy | Iron | 1 | 6 of 6 | 365 / 1250 |
 | 4 | candle | Medium | Bronze | 1 | 2 of 6 | 36 / 297 |
 | 5 | key | Medium | Iron | 1 | 2 of 6 | 20 / 194 |
-| 6 | sword | Medium | Iron | 1 | 1 of 6 | 6 / 298 |
+| 6 | sword | Hard | Iron | 1 | 1 of 6 | 6 / 298 |
 | 7 | helm | Hard | Iron | 2 | 1 of 6 | 16 / 29210 |
 | 8 | dragon | Hard | Iron | 2 | 1 of 6 | 3 / 13880 |
 

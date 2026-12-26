@@ -14,7 +14,7 @@ const EXPECTED = [
   { id: 'hammer', tier: 'Easy', metal: 'iron', vents: 1, sides: 6, winning: 365, tried: 1250 },
   { id: 'candle', tier: 'Medium', metal: 'bronze', vents: 1, sides: 2, winning: 36, tried: 297 },
   { id: 'key', tier: 'Medium', metal: 'iron', vents: 1, sides: 2, winning: 20, tried: 194 },
-  { id: 'sword', tier: 'Medium', metal: 'iron', vents: 1, sides: 1, winning: 6, tried: 298 },
+  { id: 'sword', tier: 'Hard', metal: 'iron', vents: 1, sides: 1, winning: 6, tried: 298 },
   { id: 'helm', tier: 'Hard', metal: 'iron', vents: 2, sides: 1, winning: 16, tried: 29210 },
   { id: 'dragon', tier: 'Hard', metal: 'iron', vents: 2, sides: 1, winning: 3, tried: 13880 },
 ];
