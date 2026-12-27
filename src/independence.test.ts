@@ -9,6 +9,7 @@ const IMPORT = /(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g;
 /** The rules, relics, solver and workbench state must run without React, Three.js or a browser. */
 const logicFiles = [
   'relics.ts',
+  'progress.ts',
   'solver.ts',
   'workbench/benchState.ts',
   'workbench/fillTiming.ts',

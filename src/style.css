@@ -36,9 +36,53 @@ button:disabled {
 }
 
 button:focus-visible,
+a:focus-visible,
 input:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+.main-button {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--go);
+  color: var(--go-ink);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.main-button:disabled {
+  background: transparent;
+  color: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+@media (hover: hover) {
+  .main-button:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.text-link:hover {
+  text-decoration-color: var(--go);
 }
 
 .loading {

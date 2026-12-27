@@ -17,6 +17,8 @@ const relic: Relic = {
   id: 'test',
   name: 'The Test',
   tier: 'Easy',
+  commission: 'Make it well.',
+  customer: 'A tester',
   metal: 'bronze',
   vents: 1,
   mold: moldFrom([['#.#', '...'], ['###', '#..']]),
@@ -27,10 +29,13 @@ const status = () => screen.getByRole('status').textContent;
 const finishPouring = () => act(() => vi.runAllTimers());
 const button = (name: RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
 
+const onCast = vi.fn();
+
 beforeEach(() => {
+  onCast.mockClear();
   vi.useFakeTimers();
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
-  render(<Workbench relic={relic} onward={{ address: '#/next', label: 'Next: The Other', isLast: false }} />);
+  render(<Workbench relic={relic} onward={{ address: '#/next', label: 'Next: The Other', isLast: false }} onCast={onCast} />);
 });
 afterEach(() => {
   cleanup();
@@ -38,7 +43,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('names the relic, its metal and its vents', () => {
+test('names the relic, its customer, its metal and its vents', () => {
+  expect(screen.getByText('Make it well.')).toBeTruthy();
+  expect(screen.getByText('A tester')).toBeTruthy();
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('The Test');
   expect(screen.getByText('Bronze flows anywhere')).toBeTruthy();
   expect(screen.getByText('Vents 0 of 1')).toBeTruthy();
@@ -65,11 +72,12 @@ test('can be played from drilling to a cast relic, then started again', () => {
   expect(screen.getByRole<HTMLInputElement>('slider').disabled).toBe(true);
   finishPouring();
   expect(status()).toBe('The pour worked. The Test is cast.');
+  expect(onCast.mock.calls).toEqual([['test']]);
   expect(button(/Tip left/).disabled).toBe(true);
   expect(screen.getByRole('link', { name: 'Next: The Other' }).getAttribute('href')).toBe('#/next');
   fireEvent.click(button(/Cast it again/));
   expect(bench().phase).toBe('planning');
-  expect(screen.queryByRole('link')).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Next: The Other' })).toBeNull();
 });
 
 test('a failed pour says why, keeps the hole and can be tried again', () => {
@@ -78,6 +86,7 @@ test('a failed pour says why, keeps the hole and can be tried again', () => {
   finishPouring();
   expect(status()).toContain('Trapped air kept the metal out of 1 block.');
   expect(bench().holes.pour).toBe('0,1,0');
+  expect(onCast).not.toHaveBeenCalled();
   act(() => scene.current!.onTap('2,1,0'));
   expect(button(/Pour/).disabled).toBe(false);
 });
@@ -126,13 +135,19 @@ describe('keys', () => {
     expect(bench().holes.pour).toBeNull();
   });
 
+  test('Escape returns to the shelf', () => {
+    press('Escape');
+    expect(location.hash).toBe('#/');
+    location.hash = '';
+  });
+
   test('Enter follows the link to the next relic', () => {
     act(() => scene.current!.onTap('0,1,0'));
     act(() => scene.current!.onTap('2,1,0'));
     press('p');
     finishPouring();
     // False would mean the game took the key, so the browser would ignore the link.
-    expect(press('Enter', screen.getByRole('link'))).toBe(true);
+    expect(press('Enter', screen.getByRole('link', { name: 'Next: The Other' }))).toBe(true);
   });
 
   test('choosing a spot after pressing a button lets Space drill it', () => {

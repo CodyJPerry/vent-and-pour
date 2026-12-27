@@ -1,7 +1,8 @@
 import { type BlockId, type FaceId, type Mold, type Position, blockId, faceId, neighbor } from './rules/blocks';
 import type { Metal } from './rules/pour';
 
-export type Tier = 'Easy' | 'Medium' | 'Hard';
+export const TIERS = ['Easy', 'Medium', 'Hard'] as const;
+export type Tier = (typeof TIERS)[number];
 
 export interface Relic {
   readonly id: string;
@@ -9,6 +10,11 @@ export interface Relic {
   readonly tier: Tier;
   readonly metal: Metal;
   readonly vents: number;
+  /** What the customer asked for, in their words. */
+  readonly commission: string;
+  readonly customer: string;
+  /** The rule this relic introduces, if it brings a new one. */
+  readonly lesson?: string;
   readonly mold: Mold;
 }
 
@@ -59,6 +65,9 @@ export const RELICS: readonly Relic[] = [
     tier: 'Easy',
     metal: 'bronze',
     vents: 0,
+    commission: 'He has thrown four this week. Make it heavier than his opinions.',
+    customer: 'The carter at Low Gate',
+    lesson: 'Air rises and gets stuck at dead ends. Every dead end needs a hole.',
     mold: moldFrom([...repeat(3, ['#...#']), ['##.##'], ['#####']]),
   },
   {
@@ -67,6 +76,9 @@ export const RELICS: readonly Relic[] = [
     tier: 'Easy',
     metal: 'bronze',
     vents: 1,
+    commission: 'The last one was made for the old king. He had a larger head.',
+    customer: 'The steward of Hollin Hall',
+    lesson: 'Engraved sides can’t be drilled. A vent is a second hole that lets air out.',
     mold: moldFrom(
       [
         ...repeat(2, ['#...#', '.....', '.....', '.....', '#...#']),
@@ -81,6 +93,9 @@ export const RELICS: readonly Relic[] = [
     tier: 'Easy',
     metal: 'iron',
     vents: 1,
+    commission: 'The old one outlived three smiths. I would like this one to outlive four.',
+    customer: 'Your own forge master',
+    lesson: 'Iron sets after 9 blocks. Frost marks the blocks it won’t reach.',
     mold: moldFrom([...repeat(6, ['.....', '..#..', '.....']), ...repeat(2, ['#####', '#####', '#####'])]),
   },
   {
@@ -89,6 +104,8 @@ export const RELICS: readonly Relic[] = [
     tier: 'Medium',
     metal: 'bronze',
     vents: 1,
+    commission: 'Three candles. The hall below has not seen daylight since the hinge broke.',
+    customer: 'The keeper of the Long Stair',
     mold: moldFrom(
       [
         ...repeat(2, ['.......', '#..#..#', '.......']),
@@ -105,6 +122,8 @@ export const RELICS: readonly Relic[] = [
     tier: 'Medium',
     metal: 'iron',
     vents: 1,
+    commission: 'We have the lock. We have had the lock for ninety years.',
+    customer: 'The gatewarden of Karrow Deep',
     mold: moldFrom(
       [['####'], ['#..#'], ['#..#'], ['####'], ['.#..'], ['.#..'], ['.###'], ['.#..'], ['.###']],
       ['front', 'back'],
@@ -116,6 +135,8 @@ export const RELICS: readonly Relic[] = [
     tier: 'Hard',
     metal: 'iron',
     vents: 1,
+    commission: 'Engrave the flats, not the edge. I intend to use the edge.',
+    customer: 'Unsigned, paid in full',
     mold: moldFrom(
       [...repeat(5, ['...#...']), ['#..#..#'], ['#######'], ...repeat(2, ['...#...']), ['..###..']],
       ['front', 'back'],
@@ -127,6 +148,8 @@ export const RELICS: readonly Relic[] = [
     tier: 'Hard',
     metal: 'iron',
     vents: 2,
+    commission: 'My brother’s had no eye slit. Learn from this.',
+    customer: 'A shield-bearer, recently promoted',
     mold: moldFrom(
       [
         ['.....', '.###.', '.###.', '.###.', '.....'],
@@ -143,6 +166,8 @@ export const RELICS: readonly Relic[] = [
     tier: 'Hard',
     metal: 'iron',
     vents: 2,
+    commission: 'Engrave every scale. Leave the chest bare. That is how we got him.',
+    customer: 'The council of the Under-Hall',
     mold: moldFrom(
       [
         ['.........', '.........', '.........', '.........', '....#....', '.........', '.........'],
@@ -158,12 +183,6 @@ export const RELICS: readonly Relic[] = [
   },
 ];
 
-/** The relics after this one are built in DEV-195. */
-const LAST_FOR_NOW = 'candle';
-
-/** The relic to offer after this one, or null when there are no more for now. */
-export function nextRelic({ id }: Relic): Relic | null {
-  const next = RELICS.findIndex((relic) => relic.id === id) + 1;
-  const last = RELICS.findIndex((relic) => relic.id === LAST_FOR_NOW);
-  return next > 0 && next <= last ? RELICS[next] : null;
-}
+/** The first relic in play order that hasn't been cast, or null when all of them have. */
+export const nextUnmade = (finished: ReadonlySet<string>): Relic | null =>
+  RELICS.find(({ id }) => !finished.has(id)) ?? null;

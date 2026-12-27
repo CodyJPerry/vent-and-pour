@@ -8,6 +8,8 @@ const relic = (changes: Partial<Relic> = {}): Relic => ({
   id: 'test',
   name: 'The Test',
   tier: 'Easy',
+  commission: 'Make it well.',
+  customer: 'A tester',
   metal: 'bronze',
   vents: 1,
   mold: moldFrom([['###']]),

@@ -1,4 +1,5 @@
 import { type PointerEvent, useEffect, useReducer, useRef } from 'react';
+import { SHELF_ADDRESS } from '../addresses';
 import type { Relic } from '../relics';
 import type { Metal } from '../rules/pour';
 import type { Move, Tip, Turn } from '../rules/moving';
@@ -25,7 +26,7 @@ const TURNS: { move: Turn; label: string; icon: string }[] = [
   { move: 'turnLeft', label: 'Turn counterclockwise, keeping holes (E)', icon: 'M20 12a8 8 0 1 1-3-6.2M20 4v4.5h-4.5' },
 ];
 const MOLD_LABEL =
-  'Stone mold. Arrow keys choose a spot, Space drills, A W S D tip, Q and E turn, bracket keys move the cut, B blows smoke, P pours.';
+  'Stone mold. Arrow keys choose a spot, Space drills, A W S D tip, Q and E turn, bracket keys move the cut, B blows smoke, P pours, Escape returns to the shelf.';
 const SWIPE_PIXELS = 70;
 
 /** Add ?fps to the address to see the frame rate. */
@@ -35,11 +36,13 @@ interface Props {
   relic: Relic;
   /** Where to go once the relic is cast. */
   onward: { address: string; label: string; isLast: boolean };
+  /** Called when a pour works. */
+  onCast: (relicId: string) => void;
   /** Puts keyboard focus on the mold as the workbench opens. */
   focusMold?: boolean;
 }
 
-export default function Workbench({ relic, onward, focusMold = false }: Props) {
+export default function Workbench({ relic, onward, onCast, focusMold = false }: Props) {
   const [bench, dispatch] = useReducer(workbenchReducer, relic, openWorkbench);
   const stage = useRef<HTMLDivElement>(null);
   const frameRate = useRef<HTMLParagraphElement>(null);
@@ -48,6 +51,10 @@ export default function Workbench({ relic, onward, focusMold = false }: Props) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        location.hash = SHELF_ADDRESS;
+        return;
+      }
       const action = shortcutFor(event);
       if (!action) return;
       event.preventDefault();
@@ -72,6 +79,10 @@ export default function Workbench({ relic, onward, focusMold = false }: Props) {
   }, [phase, mold, result]);
 
   const isCast = phase === 'cast';
+  useEffect(() => {
+    if (isCast) onCast(relic.id);
+  }, [isCast, onCast, relic.id]);
+
   const isLocked = isCast || phase === 'pouring';
   const canPour = bench.phase === 'planning' && bench.holes.pour !== null;
   const pourOrStartAgain = () => {
@@ -98,17 +109,29 @@ export default function Workbench({ relic, onward, focusMold = false }: Props) {
 
       <header className="relic-card">
         <h1>{relic.name}</h1>
+        <blockquote>{relic.commission}</blockquote>
+        <cite>{relic.customer}</cite>
         <p className="facts">
           <span>{METAL_FACT[relic.metal]}</span>
           <span>{relic.vents ? `Vents ${bench.holes.vents.length} of ${relic.vents}` : 'No vents'}</span>
         </p>
+        {relic.lesson && phase === 'planning' && !bench.holes.pour && (
+          <p className="lesson">
+            <b>New.</b> {relic.lesson}
+          </p>
+        )}
       </header>
+      <nav className="corner">
+        <a className="text-link" href={SHELF_ADDRESS}>
+          Forge shelf
+        </a>
+      </nav>
       {SHOW_FRAME_RATE && <p className="frame-rate" ref={frameRate} />}
 
       <footer className="controls">
         <p className="status" role="status" data-strong={bench.phase !== 'planning' || bench.note !== ''}>
           {statusText(bench)}
-          {isCast && onward.isLast && ' That’s the last relic for now.'}
+          {isCast && onward.isLast && ' All eight relics are cast.'}
         </p>
         <div className="tools">
           <MoveButtons title="Tip" label="Tip the mold" moves={TIPS} disabled={isLocked} onMove={move} />

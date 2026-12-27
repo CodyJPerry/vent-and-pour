@@ -1,0 +1,185 @@
+.shelf {
+  --block: 15px;
+  --plank: 62px;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 56px;
+  min-height: 100dvh;
+  padding: 44px clamp(24px, 5vw, 72px) 48px;
+  isolation: isolate;
+}
+
+/* The forge wall, lit from the lower left. */
+.shelf::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 900px 760px at 0 100%, #a63a0a8c, transparent 70%),
+    linear-gradient(90deg, #120d0be0, #120d0b8c 420px, #120d0b73),
+    url('../look/textures/medieval_blocks_03_c.webp') 0 0 / 620px #1c1816;
+}
+
+.shelf header {
+  position: sticky;
+  top: 44px;
+  align-self: start;
+}
+
+.shelf h1 {
+  margin: 0 0 18px;
+  outline: none;
+  font: 700 76px/65px var(--display);
+}
+
+.lead {
+  margin: 0 0 20px;
+  font-size: 19px;
+}
+
+.shelf .main-button {
+  width: fit-content;
+}
+
+.save-warning {
+  margin: 16px 0 0;
+  color: var(--soft);
+  font-size: 16px;
+}
+
+.planks {
+  display: grid;
+  gap: 26px;
+}
+
+.planks h2 {
+  margin: 0;
+  font: 500 30px/30px var(--display);
+}
+
+.planks ul {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0 14px;
+  list-style: none;
+}
+
+.planks ul::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--plank);
+  background:
+    linear-gradient(#ffd9a866, #0000 3px, #1a0e0799 10px, #1a0e07b8),
+    url('./plank.webp') 0 0 / 512px 100%;
+  box-shadow:
+    0 22px 26px -8px #000c,
+    0 -1px 0 #e0a66a55;
+}
+
+.planks li {
+  position: relative;
+  flex: 0 0 33.33%;
+  min-width: 0;
+}
+
+.planks li a {
+  display: block;
+  padding: 0 8px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.stand {
+  display: grid;
+  place-items: end center;
+  min-height: 172px;
+  padding-top: 8px;
+}
+
+.stand img {
+  width: calc(var(--blocks-wide) * var(--block));
+  height: calc(var(--blocks-high) * var(--block));
+  max-width: none;
+  margin-bottom: -7px;
+  filter: drop-shadow(-10px 6px 7px #000a);
+  transition: translate 0.16s;
+}
+
+.label {
+  position: relative;
+  display: block;
+  height: var(--plank);
+  padding: 10px 4px 0;
+  line-height: 1.15;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 6px #000;
+}
+
+.label b,
+.label small {
+  display: block;
+}
+
+.label b {
+  font-size: 19px;
+}
+
+.label small {
+  color: #f0e2d0;
+  font-size: 15px;
+}
+
+@media (hover: hover) {
+  .planks li a:hover .stand img {
+    translate: 0 -6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stand img {
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .shelf {
+    --block: 11px;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 18px;
+    padding: 24px 16px 40px;
+  }
+
+  .shelf header {
+    position: static;
+  }
+
+  .shelf h1 {
+    margin-bottom: 12px;
+    font-size: 54px;
+    line-height: 46px;
+  }
+
+  .planks ul,
+  .planks li a {
+    padding: 0;
+  }
+
+  .stand {
+    min-height: 128px;
+  }
+
+  .label {
+    padding: 8px 2px 10px;
+  }
+
+  .label b {
+    font-size: 16px;
+  }
+}
