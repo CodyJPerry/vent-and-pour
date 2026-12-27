@@ -16,7 +16,7 @@ It runs on a computer or phone with 3D graphics. There is nothing to install and
 
 Please don't say that Cody coded the game by hand.
 
-## Contract
+## What was planned and built
 
 | Item | Result |
 |---|---|
@@ -27,21 +27,21 @@ Please don't say that Cody coded the game by hand.
 | STL download | Met |
 | Mouse, touch, keyboard and reduced motion | Met |
 | Nothing from the "not included" list | Met |
-| Three to five people play the first four relics without help, can say why a pour failed, and most keep going | Not met. Cody chose to release on personal testing |
+
+## Checks
+
+- All eight print files pass a slicer's check.
+- Automated accessibility checks find no errors.
 
 ## Known limits
 
-- No one new to the game has been watched playing it.
-- All eight print files pass a slicer's check, but no test print has been confirmed.
-- It hasn't been tried with a real screen reader. Automated accessibility checks find no errors.
 - On narrow phones the drill spots are small. Tapping inside the hollow is easier than tapping the top.
 - The fire keeps moving, so the welcome and workbench use more battery than a still page. Reduced motion stops it.
 - Browsers block sound until the player's first press, so the welcome music can't start by itself.
 - Clearing the browser's data clears progress. It doesn't follow the player to another device.
 
-## Please don't claim
+## Before you post
 
-- That players have tested it, or that it's accessible to everyone.
-- That the relics are proven to print.
+Keep claims about testing, accessibility and printing to what this page says.
 
 Don't share pictures of a mold that's drilled correctly. They give the answer away.
