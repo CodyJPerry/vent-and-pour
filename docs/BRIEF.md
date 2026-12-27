@@ -102,10 +102,3 @@ Suggested starting point, to confirm in DEV-188:
 8. DEV-199, 200, 202, 203, 201: access, final playtest, welcome screen, its fire and music, release
 
 Setup and rules can start before the playtest, because neither depends on its result.
-
-## Not proven yet
-
-- Frame rate on a real phone or graphics card, and touch and sound on a real phone
-- Screen reader use
-- Whether any STL prints cleanly
-- Whether smoke makes the puzzles too easy, or the tier order feels right

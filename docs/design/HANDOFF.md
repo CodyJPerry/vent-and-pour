@@ -218,12 +218,6 @@ They were taken with reduced motion on, so drifting smoke isn't shown; its rings
   - [ ] Without 3D support, a plain message explains what to do.
   - [ ] A switch in Rules turns the letter shortcuts off, and the choice is remembered. Not in the prototype.
 
-## Not tested yet
-
-- Frame rate on a real graphics card or phone. Drawing the Dragon workbench takes about 160 draw calls and 145,000 triangles per frame, shadows and glow included.
-- A real phone, the sound, a screen reader, or a printed STL.
-- Whether smoke makes the relics too easy, and whether the tier order feels right to people.
-
 ## Decided
 
 - The STL doesn't carry the engraving.
