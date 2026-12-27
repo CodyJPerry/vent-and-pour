@@ -1,23 +1,22 @@
-import { type CSSProperties, useEffect, useRef } from 'react';
-import { benchAddress, relicAddress } from '../addresses';
+import type { CSSProperties } from 'react';
+import { WELCOME_ADDRESS, benchAddress, relicAddress } from '../addresses';
 import type { Progress } from '../progress';
 import { RELICS, type Relic, TIERS, nextUnmade } from '../relics';
 import { RulesButton } from '../rulesScreen/RulesButton';
+import { SaveWarning } from '../SaveWarning';
+import { useFocusedTitle } from '../useFocusedTitle';
 import { pictureOf } from './pictures';
 import './shelf.css';
 
 interface Props {
   progress: Progress;
-  /** Puts keyboard focus on the title when coming back from the workbench. */
-  focusTitle: boolean;
+  /** True once the player has come from another screen. */
+  hasMovedOn: boolean;
 }
 
 /** Home screen, level menu and trophies in one. Casting a relic turns its wood to metal. */
-export function Shelf({ progress: { finished, canSave }, focusTitle }: Props) {
-  const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (focusTitle) title.current?.focus();
-  }, [focusTitle]);
+export function Shelf({ progress: { finished, canSave }, hasMovedOn }: Props) {
+  const title = useFocusedTitle(hasMovedOn);
   const next = nextUnmade(finished);
 
   return (
@@ -32,14 +31,13 @@ export function Shelf({ progress: { finished, canSave }, focusTitle }: Props) {
             {finished.size ? `Next: ${next.name}` : `Start with ${next.name}`}
           </a>
         )}
-        <div>
+        <div className="shelf-links">
           <RulesButton />
+          <a className="text-link" href={WELCOME_ADDRESS}>
+            Welcome
+          </a>
         </div>
-        {!canSave && (
-          <p className="save-warning">
-            This browser can’t save progress. Finished relics turn back to wood when you close it.
-          </p>
-        )}
+        {!canSave && <SaveWarning />}
       </header>
       <div className="planks">
         {TIERS.map((tier) => (

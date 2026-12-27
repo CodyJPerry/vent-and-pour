@@ -1,0 +1,157 @@
+.welcome {
+  display: grid;
+  align-content: center;
+  gap: 28px;
+  max-width: 1160px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 36px clamp(24px, 5vw, 72px);
+  isolation: isolate;
+}
+
+/* The forge wall, lit by the fire below the shelf. */
+.welcome::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 100%, #a63a0a9c, transparent 75%),
+    linear-gradient(#120d0be6, #120d0b99),
+    url('../look/textures/medieval_blocks_03_c.webp') 0 0 / 620px #1c1816;
+}
+
+.welcome header {
+  max-width: 720px;
+}
+
+.game-name {
+  margin: 0 0 6px;
+  color: var(--go);
+  font: 700 28px/1 var(--display);
+}
+
+.welcome h1 {
+  margin: 0 0 14px;
+  outline: none;
+  font: 700 76px/0.9 var(--display);
+}
+
+.welcome .lead {
+  margin: 0;
+  font-size: 21px;
+  text-wrap: balance;
+}
+
+.steps {
+  --plank: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  counter-increment: step;
+}
+
+/* The three pictures stand on one plank, like the relics on the shelf. */
+.step-picture {
+  display: grid;
+  place-items: end center;
+  height: 240px;
+  padding-bottom: var(--plank);
+  background:
+    linear-gradient(#ffd9a866, #0000 3px, #1a0e0733) 0 100% / 100% var(--plank) no-repeat,
+    url('../shelf/plank.webp') 0 100% / 512px var(--plank) repeat-x;
+}
+
+.step-picture img {
+  width: 208px;
+  margin-bottom: -4px;
+  filter: drop-shadow(-10px 6px 7px #000a);
+}
+
+.steps p {
+  margin: 0;
+  padding: 16px 28px 0 0;
+  text-shadow: 0 1px 2px #000;
+}
+
+.steps b {
+  display: block;
+  font: 500 28px/1.2 var(--display);
+}
+
+.steps b::before {
+  content: counter(step) '. ';
+}
+
+.welcome footer p {
+  margin: 0 0 14px;
+}
+
+.ways-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+}
+
+@media (max-width: 760px) {
+  .welcome {
+    gap: 16px;
+    padding: 20px 16px 24px;
+  }
+
+  .game-name {
+    font-size: 22px;
+  }
+
+  .welcome h1 {
+    margin-bottom: 8px;
+    font-size: 42px;
+  }
+
+  .welcome .lead {
+    font-size: 18px;
+  }
+
+  .steps {
+    --plank: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+
+  .step-picture {
+    height: 116px;
+  }
+
+  .step-picture img {
+    width: 96px;
+    margin-bottom: -2px;
+  }
+
+  .steps p {
+    padding: 0;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  .steps b {
+    font-size: 23px;
+  }
+
+  .ways-in .main-button {
+    flex: 1 0 auto;
+  }
+}

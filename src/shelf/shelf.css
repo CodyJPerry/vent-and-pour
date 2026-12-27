@@ -43,6 +43,11 @@
   margin-bottom: 8px;
 }
 
+.shelf-links {
+  display: flex;
+  gap: 24px;
+}
+
 .save-warning {
   margin: 16px 0 0;
   color: var(--soft);

@@ -20,7 +20,7 @@ If two sources disagree, stop and ask Cody.
 ## First release
 
 - Eight relics in easy, medium and hard tiers. Any relic can be opened at any time.
-- Three screens: forge shelf, workbench, finished relic. Rules open in a dialog.
+- Four screens: welcome (first visit only, and from a link on the shelf), forge shelf, workbench, finished relic. Rules open in a dialog.
 - Trapped air, iron's cooling limit, engraved sides, and smoke.
 - Progress saved in the browser. STL download.
 - Mouse, touch, keyboard and reduced motion.
@@ -99,7 +99,7 @@ Suggested starting point, to confirm in DEV-188:
 5. DEV-191: smoke and feedback
 6. DEV-193, then DEV-195: relics
 7. DEV-196, 197, 198: shelf, finished relic, mold break and sound
-8. DEV-199, 200, 201: access, final playtest, release
+8. DEV-199, 200, 202, 201: access, final playtest, welcome screen, release
 
 Setup and rules can start before the playtest, because neither depends on its result.
 

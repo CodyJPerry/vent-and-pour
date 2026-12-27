@@ -27,6 +27,6 @@ All from [Poly Haven](https://polyhaven.com/license) under CC0: free to use and 
 | wine_barrel_01 | https://polyhaven.com/a/wine_barrel_01 | Barrels |
 | wooden_bucket_01 | https://polyhaven.com/a/wooden_bucket_01 | Bucket |
 
-The relic pictures in `src/shelf/pictures/` were drawn from the game's own 3D models.
+The relic pictures in `src/shelf/pictures/` and the mold pictures in `src/welcome/` were drawn from the game's own 3D models.
 
 The design screenshots in `docs/design/screenshots/` show the same art.

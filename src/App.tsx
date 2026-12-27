@@ -1,16 +1,27 @@
-import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { SHELF_ADDRESS, benchAddress, relicAddress } from './addresses';
+import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
+import { SHELF_ADDRESS, WELCOME_ADDRESS, benchAddress, relicAddress } from './addresses';
 import { canDraw3D } from './canDraw3D';
 import { type Finished, type ProgressStore, createProgressStore } from './progress';
 import { RELICS, type Relic, nextUnmade } from './relics';
+import { type SavedSwitch, createSavedSwitch } from './savedSwitch';
 import { Shelf } from './shelf/Shelf';
+import { useFocusedTitle } from './useFocusedTitle';
+import { useSwitch } from './useSwitch';
+import { Welcome } from './welcome/Welcome';
 
 // Three.js is large, so it loads separately, behind a message.
 const Workbench = lazy(() => import('./workbench/Workbench'));
 
 const browserProgress = createProgressStore(() => localStorage);
+/** On until the player has been welcomed. */
+const browserWelcome = createSavedSwitch(() => localStorage, 'vent-and-pour.welcome');
 
-export function App({ store = browserProgress }: { store?: ProgressStore }) {
+interface Props {
+  store?: ProgressStore;
+  welcome?: SavedSwitch;
+}
+
+export function App({ store = browserProgress, welcome = browserWelcome }: Props) {
   const address = useSyncExternalStore(watchAddress, () => location.hash);
   const progress = useSyncExternalStore(store.subscribe, store.current);
   // The link that was pressed is gone after moving on, so keyboard focus needs a new home.
@@ -20,8 +31,17 @@ export function App({ store = browserProgress }: { store?: ProgressStore }) {
   const { finished } = progress;
   const isLookingBack = RELICS.some(({ id }) => address === relicAddress(id) && finished.has(id));
   const relic = RELICS.find(({ id }) => address === (isLookingBack ? relicAddress(id) : benchAddress(id)));
-  if (!relic) return <Shelf progress={progress} focusTitle={hasMovedOn} />;
-  if (!canDraw3D()) return <NoForge focusTitle={hasMovedOn} />;
+  const isNew = useSwitch(welcome) && finished.size === 0;
+  const isWelcoming = !relic && (isNew || address === WELCOME_ADDRESS);
+  const isAtBench = relic !== undefined;
+  // Someone who followed a link straight to a relic has already started.
+  useEffect(() => {
+    if (isAtBench) welcome.set(false);
+  }, [isAtBench, welcome]);
+
+  if (isWelcoming) return <Welcome progress={progress} hasMovedOn={hasMovedOn} onLeave={() => welcome.set(false)} />;
+  if (!relic) return <Shelf progress={progress} hasMovedOn={hasMovedOn} />;
+  if (!canDraw3D()) return <NoForge hasMovedOn={hasMovedOn} />;
   return (
     <Suspense fallback={<p className="loading">Heating the forge</p>}>
       <Workbench
@@ -48,11 +68,8 @@ function watchAddress(onChange: () => void) {
   return () => window.removeEventListener('hashchange', onChange);
 }
 
-function NoForge({ focusTitle }: { focusTitle: boolean }) {
-  const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (focusTitle) title.current?.focus();
-  }, [focusTitle]);
+function NoForge({ hasMovedOn }: { hasMovedOn: boolean }) {
+  const title = useFocusedTitle(hasMovedOn);
   return (
     <main className="no-forge">
       <h1 ref={title} tabIndex={-1}>

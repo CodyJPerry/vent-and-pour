@@ -47,3 +47,10 @@ test('the message for browsers without 3D has no accessibility errors', async ()
   render(<App />);
   expect(await problems()).toEqual([]);
 });
+
+test('the welcome has no accessibility errors', async () => {
+  location.hash = '#/welcome';
+  render(<App />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Welcome to the forge' })).toBeTruthy();
+  expect(await problems()).toEqual([]);
+});
