@@ -139,6 +139,7 @@ test('a finished relic opens from the shelf, and can be cast again', async () =>
   follow('The Crown Cast in bronze ✓'.replace(' ✓', ''));
   await showsHeading('The Crown');
   expect(status()).toBe('Cast on pour 3.');
+  expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Next: The Horseshoe' }));
   expect(screen.getByRole('link', { name: 'Next: The Horseshoe' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Cast it again' }));
   await screen.findByRole('button', { name: 'Pour' });

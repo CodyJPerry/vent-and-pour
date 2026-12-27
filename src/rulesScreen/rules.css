@@ -1,0 +1,103 @@
+.rules {
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-top: 6px solid var(--go);
+  background: #2a2421;
+  color: var(--ink);
+}
+
+.rules::backdrop {
+  background: #0b0908cc;
+}
+
+.rules-page {
+  padding: 30px 36px;
+}
+
+.rules h2 {
+  margin: 0 0 14px;
+  outline: none;
+  font: 700 40px/1 var(--display);
+}
+
+.rules ol {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.rules p {
+  margin: 14px 0;
+}
+
+.rules h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.rules dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 20px;
+  margin: 0;
+}
+
+.rules dl div {
+  display: flex;
+  gap: 10px;
+}
+
+.rules dt {
+  flex: none;
+  width: 92px;
+  font-weight: 800;
+}
+
+.rules dd {
+  margin: 0;
+}
+
+.letters-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.letters-switch input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--go);
+}
+
+.rules #letters-note {
+  margin: 0 0 20px;
+  color: var(--soft);
+  font-size: 16px;
+}
+
+@media (max-width: 760px) {
+  .rules-page {
+    padding: 22px 18px;
+  }
+
+  .rules h2 {
+    font-size: 34px;
+  }
+
+  .rules dl {
+    grid-template-columns: 1fr;
+  }
+}

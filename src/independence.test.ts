@@ -12,7 +12,7 @@ const logicFiles = [
   'progress.ts',
   'printFile.ts',
   'solver.ts',
-  'sound/soundSetting.ts',
+  'savedSwitch.ts',
   'forge/stepDown.ts',
   'workbench/benchState.ts',
   'workbench/fillTiming.ts',

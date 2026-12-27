@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test, vi } from 'vitest';
-import { createSoundSetting } from './soundSetting';
+import { createSavedSwitch } from './savedSwitch';
 
 function fakeFile() {
   const saved = new Map<string, string>();
@@ -13,23 +13,23 @@ const refuse = () => {
   throw new Error('Blocked');
 };
 
-test('sound starts on', () => {
-  expect(createSoundSetting(fakeFile).isOn()).toBe(true);
+test('starts on', () => {
+  expect(createSavedSwitch(fakeFile, 'test').isOn()).toBe(true);
 });
 
 test('the choice is still there after closing the browser', () => {
   const file = fakeFile();
-  createSoundSetting(() => file).set(false);
-  expect(createSoundSetting(() => file).isOn()).toBe(false);
-  createSoundSetting(() => file).set(true);
-  expect(createSoundSetting(() => file).isOn()).toBe(true);
+  createSavedSwitch(() => file, 'test').set(false);
+  expect(createSavedSwitch(() => file, 'test').isOn()).toBe(false);
+  createSavedSwitch(() => file, 'test').set(true);
+  expect(createSavedSwitch(() => file, 'test').isOn()).toBe(true);
 });
 
 test.each([
   ['storage that can’t be opened', refuse],
   ['storage that is full', () => ({ getItem: () => null, setItem: refuse })],
 ])('%s: the choice lasts for the visit', (_name, openFile) => {
-  const setting = createSoundSetting(openFile);
+  const setting = createSavedSwitch(openFile, 'test');
   const onChange = vi.fn();
   setting.subscribe(onChange);
   setting.set(false);

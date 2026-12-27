@@ -6,6 +6,10 @@ import type { Move, Tip, Turn } from '../rules/moving';
 import { prefersReducedMotion } from '../motion';
 import { SoundButton } from '../sound/SoundButton';
 import { playSound, stopSound } from '../sound/sounds';
+import { letterShortcuts } from '../letterShortcuts';
+import { RulesButton } from '../rulesScreen/RulesButton';
+import { isRulesOpen } from '../rulesScreen/RulesDialog';
+import { useSwitch } from '../useSwitch';
 import { FinishedButtons } from './FinishedButtons';
 import MoldScene from './MoldScene';
 import { shortcutFor } from './shortcuts';
@@ -19,18 +23,30 @@ const METAL_FACT: Record<Metal, string> = {
   bronze: 'Bronze flows anywhere',
   iron: 'Iron sets after 9 blocks',
 };
-const TIPS: { move: Tip; label: string; icon: string }[] = [
-  { move: 'left', label: 'Tip left (A)', icon: 'M15 5l-7 7 7 7' },
-  { move: 'away', label: 'Tip away (W)', icon: 'M5 15l7-7 7 7' },
-  { move: 'toward', label: 'Tip toward you (S)', icon: 'M5 9l7 7 7-7' },
-  { move: 'right', label: 'Tip right (D)', icon: 'M9 5l7 7-7 7' },
+interface MoveButton<M> {
+  move: M;
+  label: string;
+  key: string;
+  icon: string;
+}
+const TIPS: MoveButton<Tip>[] = [
+  { move: 'left', label: 'Tip left', key: 'A', icon: 'M15 5l-7 7 7 7' },
+  { move: 'away', label: 'Tip away', key: 'W', icon: 'M5 15l7-7 7 7' },
+  { move: 'toward', label: 'Tip toward you', key: 'S', icon: 'M5 9l7 7 7-7' },
+  { move: 'right', label: 'Tip right', key: 'D', icon: 'M9 5l7 7-7 7' },
 ];
-const TURNS: { move: Turn; label: string; icon: string }[] = [
-  { move: 'turnRight', label: 'Turn clockwise, keeping holes (Q)', icon: 'M4 12a8 8 0 1 0 3-6.2M4 4v4.5h4.5' },
-  { move: 'turnLeft', label: 'Turn counterclockwise, keeping holes (E)', icon: 'M20 12a8 8 0 1 1-3-6.2M20 4v4.5h-4.5' },
+const TURNS: MoveButton<Turn>[] = [
+  { move: 'turnRight', label: 'Turn clockwise, keeping holes', key: 'Q', icon: 'M4 12a8 8 0 1 0 3-6.2M4 4v4.5h4.5' },
+  { move: 'turnLeft', label: 'Turn counterclockwise, keeping holes', key: 'E', icon: 'M20 12a8 8 0 1 1-3-6.2M20 4v4.5h-4.5' },
 ];
-const MOLD_LABEL =
-  'Stone mold. Arrow keys choose a spot, Space drills, A W S D tip, Q and E turn, bracket keys move the cut, B blows smoke, P pours, Escape returns to the shelf.';
+const moldLabel = (hasLetters: boolean) =>
+  'Stone mold. Arrow keys choose a spot, Space drills, ' +
+  (hasLetters
+    ? 'A W S D tip, Q and E turn, bracket keys move the cut, B blows smoke, P pours, H opens the rules, '
+    : 'the buttons do the rest, ') +
+  'Escape returns to the shelf.';
+/** Names a button's key only while the key works. */
+const withKey = (label: string, key: string, hasLetters: boolean) => (hasLetters ? `${label} (${key})` : label);
 const SWIPE_PIXELS = 70;
 
 /** Add ?fps to the address to see the frame rate. */
@@ -44,14 +60,13 @@ interface Props {
   finished?: { pours: number | null };
   /** Called when a pour works. */
   onCast: (relicId: string, pours: number) => void;
-  /** Puts keyboard focus on the mold as the workbench opens. */
-  focusMold?: boolean;
 }
 
-export default function Workbench({ relic, onward, finished, onCast, focusMold = false }: Props) {
+export default function Workbench({ relic, onward, finished, onCast }: Props) {
   const [bench, dispatch] = useReducer(workbenchReducer, relic, () =>
     finished ? openFinished(relic, finished.pours) : openWorkbench(relic),
   );
+  const hasLetters = useSwitch(letterShortcuts);
   const stage = useRef<HTMLDivElement>(null);
   const frameRate = useRef<HTMLParagraphElement>(null);
   const move = (step: Move) => dispatch({ type: 'move', move: step });
@@ -59,11 +74,12 @@ export default function Workbench({ relic, onward, finished, onCast, focusMold =
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (isRulesOpen()) return;
       if (event.key === 'Escape') {
         location.hash = SHELF_ADDRESS;
         return;
       }
-      const action = shortcutFor(event);
+      const action = shortcutFor(event, letterShortcuts.isOn());
       if (!action) return;
       event.preventDefault();
       dispatch(action);
@@ -74,9 +90,11 @@ export default function Workbench({ relic, onward, finished, onCast, focusMold =
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const isLookingBack = finished !== undefined;
   useEffect(() => {
-    if (focusMold) stage.current?.focus({ preventScroll: true });
-  }, [focusMold]);
+    // A finished relic puts focus on its main button instead.
+    if (!isLookingBack) stage.current?.focus({ preventScroll: true });
+  }, [isLookingBack]);
 
   const { phase, mold, result } = bench;
   useEffect(() => {
@@ -121,7 +139,7 @@ export default function Workbench({ relic, onward, finished, onCast, focusMold =
         ref={stage}
         tabIndex={isCast ? -1 : 0}
         role={isCast ? 'img' : 'application'}
-        aria-label={isCast ? `${relic.name}, cast in ${relic.metal}` : MOLD_LABEL}
+        aria-label={isCast ? `${relic.name}, cast in ${relic.metal}` : moldLabel(hasLetters)}
         {...swipe}
       >
         <MoldScene
@@ -157,6 +175,7 @@ export default function Workbench({ relic, onward, finished, onCast, focusMold =
         <a className="text-link" href={SHELF_ADDRESS}>
           Forge shelf
         </a>
+        <RulesButton />
         <SoundButton />
       </nav>
       {SHOW_FRAME_RATE && <p className="frame-rate" ref={frameRate} />}
@@ -170,12 +189,12 @@ export default function Workbench({ relic, onward, finished, onCast, focusMold =
           <FinishedButtons relic={relic} onward={onward} onCastAgain={castAgain} />
         ) : (
           <div className="tools">
-            <MoveButtons title="Tip" label="Tip the mold" moves={TIPS} disabled={isLocked} onMove={move} />
-            <MoveButtons title="Turn" label="Turn the mold" moves={TURNS} disabled={isLocked} onMove={move} />
+            <MoveButtons title="Tip" label="Tip the mold" moves={TIPS} hasLetters={hasLetters} disabled={isLocked} onMove={move} />
+            <MoveButtons title="Turn" label="Turn the mold" moves={TURNS} hasLetters={hasLetters} disabled={isLocked} onMove={move} />
             <CutSlider bench={bench} disabled={isLocked} onCut={(row) => dispatch({ type: 'cut', row })} />
             <button
               className="second-button"
-              title="Smoke (B)"
+              title={withKey('Smoke', 'B', hasLetters)}
               disabled={isLocked}
               onClick={() => dispatch({ type: 'toggleSmoke' })}
             >
@@ -194,7 +213,8 @@ export default function Workbench({ relic, onward, finished, onCast, focusMold =
 function MoveButtons<M extends Move>(props: {
   title: string;
   label: string;
-  moves: { move: M; label: string; icon: string }[];
+  moves: MoveButton<M>[];
+  hasLetters: boolean;
   disabled: boolean;
   onMove: (move: M) => void;
 }) {
@@ -203,12 +223,12 @@ function MoveButtons<M extends Move>(props: {
       <span className="tool-title" aria-hidden="true">
         {props.title}
       </span>
-      {props.moves.map(({ move, label, icon }) => (
+      {props.moves.map(({ move, label, key, icon }) => (
         <button
           key={move}
           className="icon-button"
-          aria-label={label}
-          title={label}
+          aria-label={withKey(label, key, props.hasLetters)}
+          title={withKey(label, key, props.hasLetters)}
           disabled={props.disabled}
           onClick={() => props.onMove(move)}
         >

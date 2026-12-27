@@ -73,10 +73,16 @@ input:focus-visible {
 .text-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--ink);
   font-size: 17px;
   font-weight: 700;
+  text-decoration-line: underline;
   text-decoration-color: var(--line);
   text-underline-offset: 4px;
 }
@@ -103,6 +109,7 @@ input:focus-visible {
 
 .no-forge h1 {
   margin: 0 0 10px;
+  outline: none;
   font: 700 54px/51px var(--display);
 }
 

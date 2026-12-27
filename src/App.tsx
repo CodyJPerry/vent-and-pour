@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { SHELF_ADDRESS, benchAddress, relicAddress } from './addresses';
 import { canDraw3D } from './canDraw3D';
 import { type Finished, type ProgressStore, createProgressStore } from './progress';
@@ -21,7 +21,7 @@ export function App({ store = browserProgress }: { store?: ProgressStore }) {
   const isLookingBack = RELICS.some(({ id }) => address === relicAddress(id) && finished.has(id));
   const relic = RELICS.find(({ id }) => address === (isLookingBack ? relicAddress(id) : benchAddress(id)));
   if (!relic) return <Shelf progress={progress} focusTitle={hasMovedOn} />;
-  if (!canDraw3D()) return <NoForge />;
+  if (!canDraw3D()) return <NoForge focusTitle={hasMovedOn} />;
   return (
     <Suspense fallback={<p className="loading">Heating the forge</p>}>
       <Workbench
@@ -30,7 +30,6 @@ export function App({ store = browserProgress }: { store?: ProgressStore }) {
         onward={onwardFrom(relic, finished)}
         finished={isLookingBack ? { pours: finished.get(relic.id) ?? null } : undefined}
         onCast={store.finish}
-        focusMold={hasMovedOn}
       />
     </Suspense>
   );
@@ -49,10 +48,16 @@ function watchAddress(onChange: () => void) {
   return () => window.removeEventListener('hashchange', onChange);
 }
 
-function NoForge() {
+function NoForge({ focusTitle }: { focusTitle: boolean }) {
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusTitle) title.current?.focus();
+  }, [focusTitle]);
   return (
     <main className="no-forge">
-      <h1>The forge won’t light</h1>
+      <h1 ref={title} tabIndex={-1}>
+        The forge won’t light
+      </h1>
       <p>
         Vent &amp; Pour needs 3D graphics, and this browser can’t show them. Turn on hardware acceleration in your
         browser’s settings, or try another browser or device.

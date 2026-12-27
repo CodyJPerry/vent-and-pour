@@ -1,23 +1,21 @@
-type SettingFile = Pick<Storage, 'getItem' | 'setItem'>;
+type SaveFile = Pick<Storage, 'getItem' | 'setItem'>;
 
-export interface SoundSetting {
+export interface SavedSwitch {
   isOn(): boolean;
   set(isOn: boolean): void;
   subscribe(onChange: () => void): () => void;
 }
 
-const SETTING_KEY = 'vent-and-pour.sound';
-
-/** Remembers whether sound is on. If the browser refuses to save, the choice lasts for the visit. */
-export function createSoundSetting(openFile: () => SettingFile): SoundSetting {
+/** An on or off choice that starts on and is remembered. If the browser refuses to save, it lasts for the visit. */
+export function createSavedSwitch(openFile: () => SaveFile, key: string): SavedSwitch {
   const listeners = new Set<() => void>();
-  let isOn = load(openFile);
+  let isOn = load(openFile, key);
   return {
     isOn: () => isOn,
     set(next) {
       isOn = next;
       try {
-        openFile().setItem(SETTING_KEY, next ? 'on' : 'off');
+        openFile().setItem(key, next ? 'on' : 'off');
       } catch {
         // The shelf already says when this browser can't save.
       }
@@ -30,9 +28,9 @@ export function createSoundSetting(openFile: () => SettingFile): SoundSetting {
   };
 }
 
-function load(openFile: () => SettingFile): boolean {
+function load(openFile: () => SaveFile, key: string): boolean {
   try {
-    return openFile().getItem(SETTING_KEY) !== 'off';
+    return openFile().getItem(key) !== 'off';
   } catch {
     return true;
   }

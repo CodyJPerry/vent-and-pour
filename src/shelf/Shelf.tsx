@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useRef } from 'react';
 import { benchAddress, relicAddress } from '../addresses';
 import type { Progress } from '../progress';
 import { RELICS, type Relic, TIERS, nextUnmade } from '../relics';
+import { RulesButton } from '../rulesScreen/RulesButton';
 import { pictureOf } from './pictures';
 import './shelf.css';
 
@@ -31,6 +32,9 @@ export function Shelf({ progress: { finished, canSave }, focusTitle }: Props) {
             {finished.size ? `Next: ${next.name}` : `Start with ${next.name}`}
           </a>
         )}
+        <div>
+          <RulesButton />
+        </div>
         {!canSave && (
           <p className="save-warning">
             This browser can’t save progress. Finished relics turn back to wood when you close it.

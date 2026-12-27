@@ -1,8 +1,8 @@
+import { createSavedSwitch } from '../savedSwitch';
 import type { SoundName } from '../workbench/soundCue';
 import { playEffect } from './effects';
-import { createSoundSetting } from './soundSetting';
 
-export const soundSetting = createSoundSetting(() => localStorage);
+export const soundSetting = createSavedSwitch(() => localStorage, 'vent-and-pour.sound');
 
 let context: AudioContext | null = null;
 let playing: GainNode | null = null;

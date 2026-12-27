@@ -20,10 +20,14 @@ const SHORTCUTS: Record<string, Action> = {
 };
 const HOLD_TO_REPEAT = ['moveCursor', 'cutBy'];
 
+/** Letters and brackets, which players can turn off. */
+const isLetterKey = (key: string) => key.length === 1 && key !== ' ';
+
 /** The action for a key press, or null when the browser or the focused control should have the key. */
-export function shortcutFor(event: KeyboardEvent): Action | null {
+export function shortcutFor(event: KeyboardEvent, hasLetters: boolean): Action | null {
   if (event.ctrlKey || event.metaKey || event.altKey) return null;
   const key = event.key.toLowerCase();
+  if (isLetterKey(key) && !hasLetters) return null;
   const action = SHORTCUTS[key];
   if (!action || (event.repeat && !HOLD_TO_REPEAT.includes(action.type))) return null;
 

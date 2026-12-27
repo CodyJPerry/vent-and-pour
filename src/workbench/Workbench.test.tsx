@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { type Relic, moldFrom } from '../relics';
 import type { Workbench as Bench } from './benchState';
@@ -68,7 +68,8 @@ test('can be played from drilling to a cast relic, then started again', () => {
   act(() => scene.current!.onTap('2,1,0'));
   fireEvent.click(button(/Pour/));
   expect(status()).toBe('Pouring. Watch where the metal climbs.');
-  expect(screen.getAllByRole<HTMLButtonElement>('button').every(({ disabled }) => disabled)).toBe(true);
+  const controls = within(screen.getByRole('contentinfo')).getAllByRole<HTMLButtonElement>('button');
+  expect(controls.every(({ disabled }) => disabled)).toBe(true);
   expect(screen.getByRole<HTMLInputElement>('slider').disabled).toBe(true);
   finishPouring();
   expect(status()).toBe('Cast on the first pour.');
@@ -113,6 +114,53 @@ test('sound can be turned off, and the next visit remembers', () => {
   expect(localStorage.getItem('vent-and-pour.sound')).toBe('off');
   fireEvent.click(sound());
   expect(localStorage.getItem('vent-and-pour.sound')).toBe('on');
+});
+
+describe('the rules', () => {
+  const dialog = () => screen.queryByRole('dialog', { name: 'Rules of the forge' });
+
+  test('open with the button or H, and close again', () => {
+    fireEvent.click(button(/Rules/));
+    expect(dialog()).toBeTruthy();
+    fireEvent.click(button(/Back to work/));
+    expect(dialog()).toBeNull();
+    press('h');
+    expect(dialog()).toBeTruthy();
+  });
+
+  test('keep every key away from the mold while they’re open', () => {
+    press('h');
+    press('a');
+    press('ArrowRight');
+    press('Escape');
+    expect(bench().lastMove).toBeNull();
+    expect(bench().cursor).toBeNull();
+    expect(location.hash).toBe('');
+  });
+
+  test('can turn letter shortcuts off, and the next visit remembers', () => {
+    const letters = () => screen.getByRole<HTMLInputElement>('switch', { name: 'Letter shortcuts' });
+    expect(button(/Tip left/).title).toBe('Tip left (A)');
+    press('h');
+    fireEvent.click(letters());
+    expect(letters().checked).toBe(false);
+    expect(localStorage.getItem('vent-and-pour.letters')).toBe('off');
+    expect(screen.queryByText('A W S D')).toBeNull();
+    fireEvent.click(button(/Back to work/));
+
+    for (const key of ['a', 'q', '[', 'b', 'h', 'ArrowRight', ' ', 'p']) press(key);
+    expect(bench()).toMatchObject({ lastMove: null, cut: 1, smoke: 'none', phase: 'planning' });
+    expect(bench().holes.pour).not.toBeNull();
+    expect(dialog()).toBeNull();
+    expect(button(/Tip left/).title).toBe('Tip left');
+    expect(screen.getByRole('application').getAttribute('aria-label')).not.toContain('A W S D');
+
+    fireEvent.click(button(/Rules/));
+    fireEvent.click(letters());
+    fireEvent.click(button(/Back to work/));
+    press('a');
+    expect(bench().lastMove?.move).toBe('left');
+  });
 });
 
 test('smoke turns on and off with the button or B, and its advice is announced', () => {
