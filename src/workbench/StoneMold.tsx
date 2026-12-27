@@ -12,8 +12,10 @@ import { Engraving } from './Engraving';
 import { Bubbles, DeadEndRing, FrostStar } from './marks';
 import { RisingMetal, SpareMetal } from './RisingMetal';
 import { Puff, Smoke } from './Smoke';
+import { fillingSeconds } from './fillTiming';
 import { ringBlocks } from './smokeRings';
 import { frostedBlocks } from './statusText';
+import { Sparks } from './Sparks';
 import { shapeStone } from './stoneShape';
 
 /** A finger moves a little while tapping. Anything further is a swipe. */
@@ -21,6 +23,8 @@ const TAP_PIXELS = 8;
 /** Keeps the drill tiles just clear of the stone. */
 const TILE_LIFT = 0.03;
 const RING_LIFT = 0.12;
+/** Sparks jump from the rim of the funnel. */
+const SPARK_LIFT = 0.6;
 /** A ring and a frost star in one block each take half of it, or they'd blur into one shape. */
 const SHARED = { scale: 0.65, shift: 0.24 };
 
@@ -73,6 +77,7 @@ export function StoneMold({ bench, textures, onTap }: Props) {
     return [onCut.includes(rings[i]) ? rings[i] : onCut[Math.floor(onCut.length / 2)]];
   });
 
+  const [pourX, , pourZ] = holes.pour ? positionOf(mold.hollow, holes.pour) : [0, 0, 0];
   const isShown = (block: BlockId) => rowOf(block) <= cut;
   const trapped = bench.phase === 'failed' ? (bench.result?.trappedAir ?? []) : [];
   const frosted =
@@ -163,6 +168,9 @@ export function StoneMold({ bench, textures, onTap }: Props) {
         );
       })}
       <RisingMetal bench={bench} />
+      <group position={[pourX, top + SPARK_LIFT, pourZ]}>
+        <Sparks isPouring={bench.phase === 'pouring'} seconds={bench.result ? fillingSeconds(mold, bench.result) : 0} />
+      </group>
       {trapped.filter(isShown).map((block) => (
         <group key={block} position={positionOf(mold.hollow, block)}>
           <Bubbles />

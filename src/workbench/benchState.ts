@@ -23,6 +23,8 @@ export interface Workbench {
   readonly smoke: 'none' | 'rising' | 'settled';
   /** Why something just happened, or why it didn't. */
   readonly note: string;
+  /** Drills refused so far. Counted because the same refusal twice looks like no change. */
+  readonly refusals: number;
   /** The count makes two identical moves in a row look different to the animation. */
   readonly lastMove: { readonly move: Move; readonly count: number } | null;
 }
@@ -58,6 +60,7 @@ export const openWorkbench = (relic: Relic): Workbench => ({
   pours: 0,
   smoke: 'none',
   note: '',
+  refusals: 0,
   lastMove: null,
 });
 
@@ -101,17 +104,18 @@ function tap(bench: Workbench, block: BlockId): Workbench {
   const { pour: pourHole, vents } = bench.holes;
   const next = { ...replan(bench), cursor: target, cut: cutShowing(bench, target) };
   const withHoles = (holes: PlannedHoles) => ({ ...next, holes });
+  const refuse = (note: string) => ({ ...next, note, refusals: bench.refusals + 1 });
 
   if (pourHole === target) return withHoles({ pour: null, vents });
   if (vents.includes(target)) {
     return withHoles({ pour: pourHole, vents: vents.filter((vent) => vent !== target) });
   }
   if (checkDrill(bench.mold, target) === 'engraved') {
-    return { ...next, note: 'That side is engraved, so it can’t be drilled. Pick another spot or tip the mold.' };
+    return refuse('That side is engraved, so it can’t be drilled. Pick another spot or tip the mold.');
   }
   if (!pourHole) return withHoles({ pour: target, vents });
   if (vents.length < bench.relic.vents) return withHoles({ pour: pourHole, vents: [...vents, target] });
-  return { ...next, note: noHolesLeft(bench.relic.vents) };
+  return refuse(noHolesLeft(bench.relic.vents));
 }
 
 function noHolesLeft(ventLimit: number): string {

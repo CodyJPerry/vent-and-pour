@@ -5,6 +5,7 @@ import { ForgeReflections } from '../look/ForgeReflections';
 import { stoneTextures } from '../look/stoneTextures';
 import type { BlockId } from '../rules/blocks';
 import { FinishedRelic } from './FinishedRelic';
+import { FlyingStone } from './FlyingStone';
 import { FrameMeter } from './FrameMeter';
 import { Rolling } from './Rolling';
 import { SpareParts, StoneMold } from './StoneMold';
@@ -25,6 +26,7 @@ export default function MoldScene({ bench, onTap, onFrameRate }: Props) {
   const textures = use(stoneTextures);
   const isCast = bench.phase === 'cast';
   const [columns, height, rows] = moldSize(isCast ? bench.relic.mold : bench.mold);
+  const [stoneColumns, stoneHeight, stoneRows] = moldSize(bench.mold);
   // The stone is one block thicker than the hollow on every side. A finished relic has only a little room around it.
   const margin = isCast ? 0.02 : 1;
   const reach = Math.hypot(columns + 2, height + 2, rows + 2) / 2;
@@ -59,6 +61,11 @@ export default function MoldScene({ bench, onTap, onFrameRate }: Props) {
         </Rolling>
       )}
       <FinishedRelic relic={bench.relic} isShown={isCast} isHot={bench.result !== null} />
+      <FlyingStone
+        size={[stoneColumns + 2, stoneHeight + 2, stoneRows + 2]}
+        isFlying={isCast && bench.result !== null}
+        texture={textures.rough}
+      />
       <SpareParts />
       {/* Plain ground to catch the shadow until the forge room arrives. */}
       <mesh position={[0, floor, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>

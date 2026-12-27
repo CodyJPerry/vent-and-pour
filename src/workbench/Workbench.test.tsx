@@ -105,6 +105,16 @@ test('reduced motion shows the result almost at once', () => {
   expect(bench().phase).toBe('failed');
 });
 
+test('sound can be turned off, and the next visit remembers', () => {
+  const sound = () => screen.getByRole('switch', { name: 'Sound' });
+  expect(sound().getAttribute('aria-checked')).toBe('true');
+  fireEvent.click(sound());
+  expect(sound().getAttribute('aria-checked')).toBe('false');
+  expect(localStorage.getItem('vent-and-pour.sound')).toBe('off');
+  fireEvent.click(sound());
+  expect(localStorage.getItem('vent-and-pour.sound')).toBe('on');
+});
+
 test('smoke turns on and off with the button or B, and its advice is announced', () => {
   fireEvent.click(button(/Blow smoke/));
   expect(status()).toContain('2 dead ends still closed');

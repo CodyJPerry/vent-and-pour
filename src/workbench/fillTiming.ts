@@ -20,9 +20,12 @@ export function fillStart(mold: Mold, result: PourResult, block: BlockId): numbe
   return FIRST_METAL + layer * PER_LAYER + (result.distance.get(block) ?? 0) * PER_BLOCK_TRAVELED;
 }
 
+/** Seconds from pressing Pour to the last block being full. */
+export function fillingSeconds(mold: Mold, result: PourResult): number {
+  return Math.max(0, ...result.filled.map((block) => fillStart(mold, result, block))) + FILL_SECONDS;
+}
+
 /** Seconds from pressing Pour to seeing the result. */
 export function pourSeconds(mold: Mold, result: PourResult, reducedMotion: boolean): number {
-  if (reducedMotion) return REDUCED_MOTION_SECONDS;
-  const lastStart = Math.max(0, ...result.filled.map((block) => fillStart(mold, result, block)));
-  return lastStart + FILL_SECONDS + HOLD;
+  return reducedMotion ? REDUCED_MOTION_SECONDS : fillingSeconds(mold, result) + HOLD;
 }

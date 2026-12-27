@@ -4,11 +4,14 @@ import type { Relic } from '../relics';
 import type { Metal } from '../rules/pour';
 import type { Move, Tip, Turn } from '../rules/moving';
 import { prefersReducedMotion } from '../motion';
+import { SoundButton } from '../sound/SoundButton';
+import { playSound, stopSound } from '../sound/sounds';
 import { FinishedButtons } from './FinishedButtons';
 import MoldScene from './MoldScene';
 import { shortcutFor } from './shortcuts';
 import { type Action, type Workbench as Bench, isSmokeShowing, openFinished, openWorkbench, rowsDeep, workbenchReducer } from './benchState';
-import { pourSeconds } from './fillTiming';
+import { fillingSeconds, pourSeconds } from './fillTiming';
+import { soundCue } from './soundCue';
 import { statusText } from './statusText';
 import './workbench.css';
 
@@ -83,6 +86,16 @@ export default function Workbench({ relic, onward, finished, onCast, focusMold =
     return () => clearTimeout(timer);
   }, [phase, mold, result]);
 
+  const lastHeard = useRef(bench);
+  useEffect(() => {
+    const cue = soundCue(lastHeard.current, bench);
+    lastHeard.current = bench;
+    if (!cue) return;
+    const isPour = cue === 'pour' && bench.result && !prefersReducedMotion();
+    playSound(cue, isPour ? fillingSeconds(bench.mold, bench.result!) : 0.15);
+  }, [bench]);
+  useEffect(() => stopSound, []);
+
   const isCast = phase === 'cast';
   const { pours } = bench;
   useEffect(() => {
@@ -144,6 +157,7 @@ export default function Workbench({ relic, onward, finished, onCast, focusMold =
         <a className="text-link" href={SHELF_ADDRESS}>
           Forge shelf
         </a>
+        <SoundButton />
       </nav>
       {SHOW_FRAME_RATE && <p className="frame-rate" ref={frameRate} />}
 
