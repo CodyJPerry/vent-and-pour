@@ -5,6 +5,7 @@ import { type Finished, type ProgressStore, createProgressStore } from './progre
 import { RELICS, type Relic, nextUnmade } from './relics';
 import { type SavedSwitch, createSavedSwitch } from './savedSwitch';
 import { Shelf } from './shelf/Shelf';
+import { welcomeMusic } from './sound/welcomeMusic';
 import { useFocusedTitle } from './useFocusedTitle';
 import { useSwitch } from './useSwitch';
 import { Welcome } from './welcome/Welcome';
@@ -15,6 +16,9 @@ const Workbench = lazy(() => import('./workbench/Workbench'));
 const browserProgress = createProgressStore(() => localStorage);
 /** On until the player has been welcomed. */
 const browserWelcome = createSavedSwitch(() => localStorage, 'vent-and-pour.welcome');
+
+/** Long enough to hear the opening phrase, for someone whose first press opens a relic. */
+const MUSIC_AT_BENCH_SECONDS = 10;
 
 interface Props {
   store?: ProgressStore;
@@ -38,6 +42,12 @@ export function App({ store = browserProgress, welcome = browserWelcome }: Props
   useEffect(() => {
     if (isAtBench) welcome.set(false);
   }, [isAtBench, welcome]);
+
+  useEffect(() => {
+    if (isWelcoming) welcomeMusic.start();
+    else if (isAtBench) welcomeMusic.endWithin(MUSIC_AT_BENCH_SECONDS);
+    else welcomeMusic.endWithRound();
+  }, [isWelcoming, isAtBench]);
 
   if (isWelcoming) return <Welcome progress={progress} hasMovedOn={hasMovedOn} onLeave={() => welcome.set(false)} />;
   if (!relic) return <Shelf progress={progress} hasMovedOn={hasMovedOn} />;

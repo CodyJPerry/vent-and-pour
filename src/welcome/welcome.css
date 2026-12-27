@@ -1,28 +1,34 @@
 .welcome {
   display: grid;
   align-content: center;
-  gap: 28px;
-  max-width: 1160px;
+  --side: clamp(24px, 5vw, 72px);
+  position: relative;
+  gap: 24px;
   min-height: 100dvh;
-  margin: 0 auto;
-  padding: 36px clamp(24px, 5vw, 72px);
+  /* The fire runs the full width of the screen, while the words keep to the middle 1160px. The space below is for the flames. */
+  padding: 28px max(var(--side), calc((100% - 1160px) / 2 + var(--side))) 94px;
   isolation: isolate;
 }
 
-/* The forge wall, lit by the fire below the shelf. */
+/* The forge wall. The fire in front of it is in firelight.css. */
 .welcome::before {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   background:
-    radial-gradient(ellipse 75% 70% at 50% 100%, #a63a0a9c, transparent 75%),
     linear-gradient(#120d0be6, #120d0b99),
     url('../look/textures/medieval_blocks_03_c.webp') 0 0 / 620px #1c1816;
 }
 
 .welcome header {
-  max-width: 720px;
+  position: relative;
+}
+
+.welcome-sound {
+  position: absolute;
+  top: -10px;
+  right: 0;
 }
 
 .game-name {
@@ -38,6 +44,7 @@
 }
 
 .welcome .lead {
+  max-width: 720px;
   margin: 0;
   font-size: 21px;
   text-wrap: balance;
@@ -55,6 +62,11 @@
 
 .steps li {
   counter-increment: step;
+}
+
+/* Lit pictures lie exactly over the plain ones. */
+.step-picture img {
+  grid-area: 1 / 1;
 }
 
 /* The three pictures stand on one plank, like the relics on the shelf. */
@@ -103,7 +115,7 @@
 @media (max-width: 760px) {
   .welcome {
     gap: 16px;
-    padding: 20px 16px 24px;
+    padding: 20px 16px 60px;
   }
 
   .game-name {

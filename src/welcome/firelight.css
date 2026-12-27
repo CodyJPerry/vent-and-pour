@@ -1,0 +1,148 @@
+.firelight {
+  --flame-height: 116px;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+}
+
+.glow-wide {
+  background: radial-gradient(ellipse 85% 88% at 50% 104%, #c2480f99, #8a2c0855 45%, transparent 78%);
+}
+
+.glow-near {
+  background: radial-gradient(ellipse 60% 42% at 50% 104%, #ff8a2e8c, transparent 75%);
+}
+
+.flames {
+  position: absolute;
+  inset: auto -3% -20px;
+  height: var(--flame-height);
+}
+
+.flames i {
+  position: absolute;
+  bottom: 0;
+  left: var(--x);
+  width: 8%;
+  min-width: calc(var(--flame-height) * 0.55);
+  height: calc(100% * var(--tall));
+  margin-left: -4%;
+  scale: var(--facing) 1;
+  background: url('./flame.svg') 0 0 / 100% 100%;
+  transform-origin: 50% 100%;
+}
+
+.embers i {
+  position: absolute;
+  bottom: 0;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #ffb35c;
+  box-shadow: 0 0 6px 1px #ff7a1e;
+  opacity: 0;
+}
+
+/* The fire is below the shelf, so it catches the underside of things. */
+.step-picture .firelit {
+  filter: sepia(1) saturate(3.2) hue-rotate(-18deg) brightness(1.35);
+  mask: linear-gradient(to top, #000, transparent 62%);
+  --bright: 0.6;
+  opacity: var(--bright);
+}
+
+.step-picture::after {
+  content: '';
+  grid-area: 1 / 1;
+  align-self: end;
+  width: 100%;
+  height: var(--plank);
+  margin-bottom: calc(-1 * var(--plank));
+  background: linear-gradient(to top, #ff8a2ea6, #ff7a1e33);
+  mix-blend-mode: overlay;
+}
+
+@media (max-width: 760px) {
+  .firelight {
+    --flame-height: 68px;
+  }
+}
+
+/* With reduced motion the fire still glows, but holds still and has no embers. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Rhythms that don't divide into each other take a long time to repeat. */
+  .glow-wide {
+    animation: flicker 4.7s ease-in-out infinite;
+  }
+
+  .glow-near,
+  .firelit,
+  .step-picture::after {
+    animation: flicker 3.1s ease-in-out -1.3s infinite;
+  }
+
+  .flames i {
+    animation: lick var(--time) ease-in-out var(--start) infinite alternate;
+  }
+
+  .embers i {
+    animation: rise var(--time) linear var(--start) infinite;
+  }
+}
+
+/* Slow and shallow on purpose: fast, strong flashing can make people ill. */
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: var(--bright, 1);
+  }
+  22% {
+    opacity: calc(var(--bright, 1) * 0.74);
+  }
+  41% {
+    opacity: calc(var(--bright, 1) * 0.93);
+  }
+  63% {
+    opacity: calc(var(--bright, 1) * 0.66);
+  }
+  80% {
+    opacity: calc(var(--bright, 1) * 0.88);
+  }
+}
+
+@keyframes lick {
+  from {
+    transform: translateX(-6px) skewX(5deg) scaleY(0.72);
+  }
+  45% {
+    transform: translateX(3px) skewX(-4deg) scaleY(1.02);
+  }
+  to {
+    transform: translateX(7px) skewX(-7deg) scaleY(0.84);
+  }
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -78vh);
+  }
+}

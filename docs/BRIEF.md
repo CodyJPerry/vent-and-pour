@@ -99,7 +99,7 @@ Suggested starting point, to confirm in DEV-188:
 5. DEV-191: smoke and feedback
 6. DEV-193, then DEV-195: relics
 7. DEV-196, 197, 198: shelf, finished relic, mold break and sound
-8. DEV-199, 200, 202, 201: access, final playtest, welcome screen, release
+8. DEV-199, 200, 202, 203, 201: access, final playtest, welcome screen, its fire and music, release
 
 Setup and rules can start before the playtest, because neither depends on its result.
 

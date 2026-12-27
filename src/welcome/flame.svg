@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 150" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="outer" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffb13d"/>
+      <stop offset=".35" stop-color="#ff7d1c"/>
+      <stop offset=".75" stop-color="#d9430c"/>
+      <stop offset="1" stop-color="#9c2606" stop-opacity=".3"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff0b0"/>
+      <stop offset=".6" stop-color="#ffc24d"/>
+      <stop offset="1" stop-color="#ff8a24" stop-opacity=".2"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <filter id="softer"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <path filter="url(#soft)" fill="url(#outer)" d="M40 150C16 150 8 126 14 102c5-20 18-32 20-56 1-16-4-28-8-38 18 12 29 30 30 52 5-5 6-13 5-20 11 20 12 42 8 64-4 28-11 46-29 46Z"/>
+  <path filter="url(#softer)" fill="url(#inner)" d="M40 150c-14 0-20-15-16-32 4-15 14-23 16-42 11 13 19 29 18 46-1 17-7 28-18 28Z"/>
+</svg>

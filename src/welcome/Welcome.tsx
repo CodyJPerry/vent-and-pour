@@ -3,7 +3,9 @@ import type { Progress } from '../progress';
 import { nextUnmade } from '../relics';
 import { SaveWarning } from '../SaveWarning';
 import { pictureOf } from '../shelf/pictures';
+import { SoundButton } from '../sound/SoundButton';
 import { useFocusedTitle } from '../useFocusedTitle';
+import { Firelight } from './Firelight';
 import drilledMold from './drilled.webp';
 import mold from './mold.webp';
 import './welcome.css';
@@ -40,6 +42,7 @@ export function Welcome({ progress: { finished, canSave }, hasMovedOn, onLeave }
   const next = nextUnmade(finished);
   return (
     <main className="welcome">
+      <Firelight />
       <header>
         <p className="game-name">Vent &amp; Pour</p>
         <h1 ref={title} tabIndex={-1}>
@@ -48,12 +51,16 @@ export function Welcome({ progress: { finished, canSave }, hasMovedOn, onLeave }
         <p className="lead">
           Come in, and mind the sparks. You’re the new moldmaker, and eight customers are waiting.
         </p>
+        <div className="welcome-sound">
+          <SoundButton />
+        </div>
       </header>
       <ol className="steps">
         {STEPS.map((step) => (
           <li key={step.title}>
             <span className="step-picture">
               <img src={step.picture} alt="" />
+              <img className="firelit" src={step.picture} alt="" />
             </span>
             <p>
               <b>{step.title}</b> {step.text}
