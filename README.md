@@ -33,7 +33,7 @@ You are the new moldmaker. Tip a stone mold, drill a pour hole and vents, then w
 
 ## See it in action
 
-<!-- preview video: added through GitHub's web editor -->
+https://github.com/user-attachments/assets/bdd5d05f-a20b-41e4-8d81-28eea97604ca
 
 | Forge shelf | Smoke | A failed pour |
 |---|---|---|
