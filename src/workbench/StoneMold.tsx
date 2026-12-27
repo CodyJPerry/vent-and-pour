@@ -1,7 +1,7 @@
 import type { ThreeEvent } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import type { TextureSet } from '../look/stoneTextures';
+import type { TextureSet } from '../look/surfaceTextures';
 import type { Vec3 } from '../look/vectors';
 import { prefersReducedMotion } from '../motion';
 import { type BlockId, type Position, positionOf } from '../rules/blocks';
@@ -238,6 +238,7 @@ export function SpareParts() {
       <VentPipe />
       <DeadEndRing />
       <Bubbles />
+      <FrostStar />
       <Puff />
       <SpareMetal />
     </group>

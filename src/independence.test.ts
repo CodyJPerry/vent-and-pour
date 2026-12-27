@@ -13,6 +13,7 @@ const logicFiles = [
   'printFile.ts',
   'solver.ts',
   'sound/soundSetting.ts',
+  'forge/stepDown.ts',
   'workbench/benchState.ts',
   'workbench/fillTiming.ts',
   'workbench/smokeRings.ts',

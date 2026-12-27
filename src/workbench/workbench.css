@@ -12,13 +12,16 @@
   touch-action: none;
 }
 
-/* Keeps the words readable over the stone. */
+/* Dark corners, and a quiet patch of wall behind the words. */
 .stage::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 560px 420px at 0 0, #0d0a09d9 20%, transparent);
+  background:
+    radial-gradient(ellipse 560px 420px at 0 0, #0d0a09d9 20%, transparent),
+    linear-gradient(200deg, #0d0a09b0, transparent 22%),
+    radial-gradient(ellipse at 50% 46%, transparent 52%, #0a0706b8);
 }
 
 .stage:focus-visible::after {
@@ -246,7 +249,7 @@
 
 @media (max-width: 760px) {
   .stage::after {
-    background: linear-gradient(#0d0a09e6 4%, transparent 22%);
+    background: linear-gradient(#0d0a09e6 8%, #0d0a09a0 20%, transparent 34%);
   }
 
   .corner {

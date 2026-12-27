@@ -1,4 +1,13 @@
 import * as THREE from 'three';
+import woodColor from './textures/brown_planks_03_c.webp';
+import woodNormal from './textures/brown_planks_03_n.webp';
+import woodRoughness from './textures/brown_planks_03_r.webp';
+import wallColor from './textures/medieval_blocks_03_c.webp';
+import wallNormal from './textures/medieval_blocks_03_n.webp';
+import wallRoughness from './textures/medieval_blocks_03_r.webp';
+import floorColor from './textures/monastery_stone_floor_c.webp';
+import floorNormal from './textures/monastery_stone_floor_n.webp';
+import floorRoughness from './textures/monastery_stone_floor_r.webp';
 import sawnColor from './textures/rock_surface_c.webp';
 import sawnNormal from './textures/rock_surface_n.webp';
 import sawnRoughness from './textures/rock_surface_r.webp';
@@ -33,7 +42,10 @@ async function loadSet(color: string, normal: string, roughness: string): Promis
 }
 
 /** Starts loading with the workbench, which waits for it before opening. */
-export const stoneTextures = Promise.all([
+export const surfaceTextures = Promise.all([
   loadSet(roughColor, roughNormal, roughRoughness),
   loadSet(sawnColor, sawnNormal, sawnRoughness),
-]).then(([rough, sawn]) => ({ rough, sawn }));
+  loadSet(wallColor, wallNormal, wallRoughness),
+  loadSet(floorColor, floorNormal, floorRoughness),
+  loadSet(woodColor, woodNormal, woodRoughness),
+]).then(([rough, sawn, wall, floor, wood]) => ({ rough, sawn, wall, floor, wood }));

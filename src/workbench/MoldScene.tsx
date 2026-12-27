@@ -1,40 +1,68 @@
 import { Canvas, useThree } from '@react-three/fiber';
-import { use, useLayoutEffect } from 'react';
+import { use, useLayoutEffect, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
+import { Lens, PIXEL_RATIO, quality } from '../forge/Lens';
+import { Room } from '../forge/Room';
+import { Table } from '../forge/Table';
 import { ForgeReflections } from '../look/ForgeReflections';
-import { stoneTextures } from '../look/stoneTextures';
-import type { BlockId } from '../rules/blocks';
+import { surfaceTextures } from '../look/surfaceTextures';
+import type { Vec3 } from '../look/vectors';
+import { prefersReducedMotion } from '../motion';
+import { type BlockId, positionOf } from '../rules/blocks';
 import { FinishedRelic } from './FinishedRelic';
 import { FlyingStone } from './FlyingStone';
 import { FrameMeter } from './FrameMeter';
+import { PouringPot } from './PouringPot';
 import { Rolling } from './Rolling';
 import { SpareParts, StoneMold } from './StoneMold';
+import { WoodenPattern } from './WoodenPattern';
 import { type Workbench, moldSize } from './benchState';
+import { fillingSeconds } from './fillTiming';
 
 const BACKGROUND = '#120e0d';
 const PHONE_WIDTH = 760;
+/** From the top of the hollow to the pot. */
+const POT_LIFT = 2.5;
 const VIEW_FROM = new THREE.Vector3(0.34, 0.5, 1).normalize();
 
 interface Props {
   bench: Workbench;
   onTap: (block: BlockId) => void;
-  /** When given, the scene draws constantly and reports its speed. */
+  /** When given, the scene draws constantly and reports its speed and quality level. */
   onFrameRate?: (text: string) => void;
 }
 
 export default function MoldScene({ bench, onTap, onFrameRate }: Props) {
-  const textures = use(stoneTextures);
+  const textures = use(surfaceTextures);
+  const level = useSyncExternalStore(quality.subscribe, quality.level);
+  const isPhone = useIsPhone();
   const isCast = bench.phase === 'cast';
   const [columns, height, rows] = moldSize(isCast ? bench.relic.mold : bench.mold);
   const [stoneColumns, stoneHeight, stoneRows] = moldSize(bench.mold);
   // The stone is one block thicker than the hollow on every side. A finished relic has only a little room around it.
   const margin = isCast ? 0.02 : 1;
   const reach = Math.hypot(columns + 2, height + 2, rows + 2) / 2;
-  const floor = -(height / 2 + margin);
+  const table = -(height / 2 + margin);
+
+  const { mold, holes, result } = bench;
+  const pourHole = !isCast && holes.pour ? positionOf(mold.hollow, holes.pour) : null;
+  const pot: Vec3 | null = pourHole && [
+    pourHole[0] - (stoneColumns - 1) / 2,
+    stoneHeight / 2 + POT_LIFT,
+    pourHole[2] - (stoneRows - 1) / 2,
+  ];
 
   return (
-    <Canvas shadows="percentage" dpr={[1, 2]} camera={{ fov: 32 }} frameloop={onFrameRate ? 'always' : 'demand'}>
+    <Canvas
+      shadows="percentage"
+      dpr={PIXEL_RATIO[level]}
+      camera={{ fov: 32 }}
+      // The fire never stops moving, unless the player prefers it still.
+      frameloop={onFrameRate || !prefersReducedMotion() ? 'always' : 'demand'}
+    >
       <color attach="background" args={[BACKGROUND]} />
+      <fog attach="fog" args={['#1a100c', reach * 5, reach * 13]} />
+      <Lens hasGlow={level < 2} isPhone={isPhone} />
       <View reach={reach * (isCast ? 0.86 : 1)} lift={isCast ? 0.06 : 0} />
       <ForgeReflections />
       <hemisphereLight args={['#8fa6c8', '#4a2412', 0.5]} />
@@ -45,7 +73,7 @@ export default function MoldScene({ bench, onTap, onFrameRate }: Props) {
         intensity={reach * reach * 40}
         color="#fff0dc"
         castShadow
-        shadow-mapSize={innerWidth < PHONE_WIDTH ? [1024, 1024] : [2048, 2048]}
+        shadow-mapSize={isPhone ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.04}
       />
@@ -67,13 +95,31 @@ export default function MoldScene({ bench, onTap, onFrameRate }: Props) {
         texture={textures.rough}
       />
       <SpareParts />
-      {/* Plain ground to catch the shadow until the forge room arrives. */}
-      <mesh position={[0, floor, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[reach * 1.3, 56]} />
-        <meshStandardMaterial color="#3b302a" roughness={0.95} />
-      </mesh>
-      {onFrameRate && <FrameMeter onReading={onFrameRate} />}
+      <PouringPot
+        over={pot}
+        isPouring={bench.phase === 'pouring'}
+        seconds={result ? fillingSeconds(mold, result) : 0}
+      />
+      <Room floor={table - 1} reach={reach} isPhone={isPhone} />
+      <group position={[0, table, 0]}>
+        <Table radius={reach * 1.12} thickness={1} rivets={24} />
+      </group>
+      {!isPhone && <WoodenPattern bench={bench} table={table} reach={reach} isShown={!isCast} />}
+      {onFrameRate && (
+        <FrameMeter onReading={(text) => onFrameRate(level ? `${text}, lowered ${level} of 3` : text)} />
+      )}
     </Canvas>
+  );
+}
+
+const narrowScreen = matchMedia(`(max-width: ${PHONE_WIDTH - 1}px)`);
+function useIsPhone() {
+  return useSyncExternalStore(
+    (onChange) => {
+      narrowScreen.addEventListener('change', onChange);
+      return () => narrowScreen.removeEventListener('change', onChange);
+    },
+    () => narrowScreen.matches,
   );
 }
 

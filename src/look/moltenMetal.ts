@@ -8,7 +8,7 @@ export const COLD_METAL: Record<Metal, THREE.Color> = {
 };
 
 /** Smooth noise made on the graphics card, so the glow can move without new pictures. */
-const NOISE = /* glsl */ `
+export const NOISE = /* glsl */ `
   float hash(vec3 p) {
     p = fract(p * 0.3183099 + 0.1) * 17.0;
     return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
@@ -47,7 +47,12 @@ export function moltenMetal(metal: Metal) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vPlace;')
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nvPlace = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;',
+        `#include <begin_vertex>
+        vec4 place = vec4(position, 1.0);
+        #ifdef USE_INSTANCING
+          place = instanceMatrix * place;
+        #endif
+        vPlace = (modelMatrix * place).xyz;`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vPlace;\nuniform float uTime, uHeat;\n${NOISE}`)

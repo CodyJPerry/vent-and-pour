@@ -1,7 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import type { TextureSet } from '../look/stoneTextures';
+import type { TextureSet } from '../look/surfaceTextures';
 import { type Vec3, random } from '../look/vectors';
 import { prefersReducedMotion } from '../motion';
 
