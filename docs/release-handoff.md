@@ -11,7 +11,7 @@ It runs on a computer or phone with 3D graphics. There is nothing to install and
 ## Who did what
 
 - **Cody Perry** chose the direction, approved the design, relic list and wording, tested the builds on a laptop and phone, and decided what shipped.
-- **Coding agents** wrote the code, tests and sound effects, and drew the game's own shapes and pictures.
+- **Coding agents** wrote the code, tests, sound effects and welcome music, and drew the game's own shapes and pictures.
 - **Poly Haven** made the stone and wood textures and the barrel, bucket and hammer models. The fonts and libraries are open source. See [third-party material](../THIRD-PARTY.md).
 
 Please don't say that Cody coded the game by hand.
@@ -35,7 +35,8 @@ Please don't say that Cody coded the game by hand.
 - All eight print files pass a slicer's check, but no test print has been confirmed.
 - It hasn't been tried with a real screen reader. Automated accessibility checks find no errors.
 - On narrow phones the drill spots are small. Tapping inside the hollow is easier than tapping the top.
-- The fire keeps moving, so the workbench uses more battery than a still page. Reduced motion stops it.
+- The fire keeps moving, so the welcome and workbench use more battery than a still page. Reduced motion stops it.
+- Browsers block sound until the player's first press, so the welcome music can't start by itself.
 - Clearing the browser's data clears progress. It doesn't follow the player to another device.
 
 ## Please don't claim
