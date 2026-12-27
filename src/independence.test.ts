@@ -14,6 +14,7 @@ const logicFiles = [
   'solver.ts',
   'savedSwitch.ts',
   'forge/stepDown.ts',
+  'sound/tune.ts',
   'workbench/benchState.ts',
   'workbench/fillTiming.ts',
   'workbench/smokeRings.ts',

@@ -118,6 +118,12 @@ describe('the shelf', () => {
 });
 
 describe('the welcome', () => {
+  test('has the same sound switch as the workbench, and hides its fire from screen readers', () => {
+    const { container } = render(<FullApp store={storeWith()} welcome={welcomeSwitch(null)} />);
+    expect(screen.getByRole('switch', { name: 'Sound' })).toBeTruthy();
+    expect(container.querySelector('.firelight')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
   const firstVisit = (...finished: string[]) =>
     render(<FullApp store={storeWith(...finished)} welcome={welcomeSwitch(null)} />);
 
