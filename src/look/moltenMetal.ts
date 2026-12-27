@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Metal } from '../rules/pour';
 
 const CRUST = new THREE.Color('#5a4236');
-const COLD: Record<Metal, THREE.Color> = {
+export const COLD_METAL: Record<Metal, THREE.Color> = {
   bronze: new THREE.Color('#ffc46b'),
   iron: new THREE.Color('#cfd6de'),
 };
@@ -59,7 +59,7 @@ export function moltenMetal(metal: Metal) {
     update(seconds: number, warmth: number) {
       time.value = seconds;
       heat.value = warmth;
-      material.color.lerpColors(COLD[metal], CRUST, warmth);
+      material.color.lerpColors(COLD_METAL[metal], CRUST, warmth);
     },
   };
 }

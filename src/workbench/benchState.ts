@@ -17,6 +17,8 @@ export interface Workbench {
   readonly cursor: BlockId | null;
   readonly phase: Phase;
   readonly result: PourResult | null;
+  /** Pours since the mold was opened. Null for a relic cast before the game counted them. */
+  readonly pours: number | null;
   /** `rising` until the mold turns: after that only the marks are left. */
   readonly smoke: 'none' | 'rising' | 'settled';
   /** Why something just happened, or why it didn't. */
@@ -53,9 +55,17 @@ export const openWorkbench = (relic: Relic): Workbench => ({
   cursor: null,
   phase: 'planning',
   result: null,
+  pours: 0,
   smoke: 'none',
   note: '',
   lastMove: null,
+});
+
+/** A relic that was cast on an earlier visit. It has no `result`, because nothing was just poured. */
+export const openFinished = (relic: Relic, pours: number | null): Workbench => ({
+  ...openWorkbench(relic),
+  phase: 'cast',
+  pours,
 });
 
 /** Every change to the workbench. Actions run one after another, so quick taps never see old state. */
@@ -159,7 +169,7 @@ function pour(bench: Workbench): Workbench {
   const { pour: pourHole, vents } = bench.holes;
   if (bench.phase !== 'planning' || !pourHole) return bench;
   const result = pourMetal(bench.mold.hollow, { pour: pourHole, vents }, bench.relic.metal);
-  return { ...bench, phase: 'pouring', result, note: '', cursor: null };
+  return { ...bench, phase: 'pouring', result, pours: (bench.pours ?? 0) + 1, note: '', cursor: null };
 }
 
 function finishPour(bench: Workbench): Workbench {

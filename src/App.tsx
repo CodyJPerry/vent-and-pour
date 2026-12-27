@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
-import { SHELF_ADDRESS, benchAddress } from './addresses';
+import { SHELF_ADDRESS, benchAddress, relicAddress } from './addresses';
 import { canDraw3D } from './canDraw3D';
-import { type ProgressStore, createProgressStore } from './progress';
+import { type Finished, type ProgressStore, createProgressStore } from './progress';
 import { RELICS, type Relic, nextUnmade } from './relics';
 import { Shelf } from './shelf/Shelf';
 
@@ -17,15 +17,18 @@ export function App({ store = browserProgress }: { store?: ProgressStore }) {
   const [hasMovedOn, setHasMovedOn] = useState(false);
   useEffect(() => watchAddress(() => setHasMovedOn(true)), []);
 
-  const relic = RELICS.find(({ id }) => address === benchAddress(id));
+  const { finished } = progress;
+  const isLookingBack = RELICS.some(({ id }) => address === relicAddress(id) && finished.has(id));
+  const relic = RELICS.find(({ id }) => address === (isLookingBack ? relicAddress(id) : benchAddress(id)));
   if (!relic) return <Shelf progress={progress} focusTitle={hasMovedOn} />;
   if (!canDraw3D()) return <NoForge />;
   return (
     <Suspense fallback={<p className="loading">Heating the forge</p>}>
       <Workbench
-        key={relic.id}
+        key={address}
         relic={relic}
-        onward={onwardFrom(relic, progress.finished)}
+        onward={onwardFrom(relic, finished)}
+        finished={isLookingBack ? { pours: finished.get(relic.id) ?? null } : undefined}
         onCast={store.finish}
         focusMold={hasMovedOn}
       />
@@ -34,11 +37,11 @@ export function App({ store = browserProgress }: { store?: ProgressStore }) {
 }
 
 /** Where the main button leads once this relic is cast. */
-function onwardFrom(relic: Relic, finished: ReadonlySet<string>) {
-  const next = nextUnmade(new Set([...finished, relic.id]));
+function onwardFrom(relic: Relic, finished: Finished) {
+  const next = nextUnmade(new Set([...finished.keys(), relic.id]));
   return next
     ? { address: benchAddress(next.id), label: `Next: ${next.name}`, isLast: false }
-    : { address: SHELF_ADDRESS, label: 'See the shelf', isLast: true };
+    : { address: SHELF_ADDRESS, label: 'See the full shelf', isLast: true };
 }
 
 function watchAddress(onChange: () => void) {

@@ -3,19 +3,33 @@ import * as THREE from 'three';
 import type { Vec3 } from '../look/vectors';
 import { type FaceId, type Position, faceId, neighbor } from '../rules/blocks';
 
-const LIFT = 0.47;
-const INK = '#6b3a0e';
+/** Where the inlay sits, in blocks from the middle of each block. */
+const INSIDE_MOLD = { lift: 0.47, color: '#6b3a0e', metalness: 0.35, roughness: 0.5 };
+const ON_RELIC = {
+  lift: 0.505,
+  color: '#ffc85a',
+  metalness: 0.7,
+  roughness: 0.28,
+  emissive: '#b06c0a',
+  emissiveIntensity: 0.5,
+};
 
-/** Dark inlay on the engraved faces inside the mold: a stud per face, joined to its neighbors by lines. */
+/**
+ * Inlay on the engraved faces: a stud per face, joined to its neighbors by lines. It's dark inside the mold and gold
+ * on the finished relic.
+ */
 export function Engraving({
   engraved,
   isShown,
+  onRelic = false,
 }: {
   engraved: ReadonlySet<FaceId>;
+  onRelic?: boolean;
   isShown: (block: Position, direction: Position) => boolean;
 }) {
   const instances = useRef<THREE.InstancedMesh>(null);
-  const parts = useMemo(() => inlayParts(engraved, isShown), [engraved, isShown]);
+  const { lift, ...material } = onRelic ? ON_RELIC : INSIDE_MOLD;
+  const parts = useMemo(() => inlayParts(engraved, isShown, lift), [engraved, isShown, lift]);
 
   useLayoutEffect(() => {
     const mesh = instances.current;
@@ -29,12 +43,16 @@ export function Engraving({
   return (
     <instancedMesh key={parts.length} ref={instances} args={[undefined, undefined, parts.length]}>
       <boxGeometry />
-      <meshStandardMaterial color={INK} metalness={0.35} roughness={0.5} />
+      <meshStandardMaterial {...material} />
     </instancedMesh>
   );
 }
 
-function inlayParts(engraved: ReadonlySet<FaceId>, isShown: (block: Position, direction: Position) => boolean) {
+function inlayParts(
+  engraved: ReadonlySet<FaceId>,
+  isShown: (block: Position, direction: Position) => boolean,
+  lift: number,
+) {
   const parts: THREE.Matrix4[] = [];
   const place = (at: Vec3, size: Vec3, turn: Vec3 = [0, 0, 0]) => {
     const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn));
@@ -45,7 +63,7 @@ function inlayParts(engraved: ReadonlySet<FaceId>, isShown: (block: Position, di
     const [block, direction] = face.split('|').map((id) => id.split(',').map(Number) as Vec3);
     if (!isShown(block, direction)) continue;
     const axis = direction.findIndex((n) => n !== 0);
-    const center = block.map((n, i) => n + direction[i] * LIFT) as Vec3;
+    const center = block.map((n, i) => n + direction[i] * lift) as Vec3;
 
     const studSize: Vec3 = [0.34, 0.34, 0.34];
     const studTurn: Vec3 = [0, 0, 0];

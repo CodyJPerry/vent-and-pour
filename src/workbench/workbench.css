@@ -119,6 +119,34 @@
   pointer-events: auto;
 }
 
+.finished-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.finished-buttons .second-button {
+  min-width: 0;
+  padding: 0 18px;
+  border-color: var(--line);
+  background: var(--plate);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.finished-buttons .second-button:focus-visible {
+  border-color: var(--ink);
+}
+
+.download-note {
+  min-height: 24px;
+  margin: 0;
+  font-size: 16px;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .status {
   margin: 0;
   line-height: 25px;
@@ -294,6 +322,23 @@
     flex: 1;
     padding: 0 10px;
     font-size: 17px;
+  }
+
+  .finished-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .finished-buttons .main-button {
+    grid-column: 1 / -1;
+    font-size: 19px;
+  }
+
+  .finished-buttons .second-button {
+    padding: 0 8px;
+    font-size: 16px;
   }
 
   .cut input {

@@ -184,5 +184,5 @@ export const RELICS: readonly Relic[] = [
 ];
 
 /** The first relic in play order that hasn't been cast, or null when all of them have. */
-export const nextUnmade = (finished: ReadonlySet<string>): Relic | null =>
+export const nextUnmade = (finished: { has(id: string): boolean }): Relic | null =>
   RELICS.find(({ id }) => !finished.has(id)) ?? null;

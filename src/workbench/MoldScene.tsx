@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { ForgeReflections } from '../look/ForgeReflections';
 import { stoneTextures } from '../look/stoneTextures';
 import type { BlockId } from '../rules/blocks';
+import { FinishedRelic } from './FinishedRelic';
 import { FrameMeter } from './FrameMeter';
 import { Rolling } from './Rolling';
 import { SpareParts, StoneMold } from './StoneMold';
@@ -22,15 +23,17 @@ interface Props {
 
 export default function MoldScene({ bench, onTap, onFrameRate }: Props) {
   const textures = use(stoneTextures);
-  const [columns, height, rows] = moldSize(bench.mold);
-  // The stone is one block thicker than the hollow on every side.
+  const isCast = bench.phase === 'cast';
+  const [columns, height, rows] = moldSize(isCast ? bench.relic.mold : bench.mold);
+  // The stone is one block thicker than the hollow on every side. A finished relic has only a little room around it.
+  const margin = isCast ? 0.02 : 1;
   const reach = Math.hypot(columns + 2, height + 2, rows + 2) / 2;
-  const floor = -(height / 2 + 1);
+  const floor = -(height / 2 + margin);
 
   return (
     <Canvas shadows="percentage" dpr={[1, 2]} camera={{ fov: 32 }} frameloop={onFrameRate ? 'always' : 'demand'}>
       <color attach="background" args={[BACKGROUND]} />
-      <ViewOfMold reach={reach} />
+      <View reach={reach * (isCast ? 0.86 : 1)} lift={isCast ? 0.06 : 0} />
       <ForgeReflections />
       <hemisphereLight args={['#8fa6c8', '#4a2412', 0.5]} />
       <spotLight
@@ -47,9 +50,15 @@ export default function MoldScene({ bench, onTap, onFrameRate }: Props) {
       <directionalLight position={[8, 7, -9]} intensity={1.9} color="#8fb8f0" />
       <directionalLight position={[-9, 2, 1]} intensity={0.45} color="#ff7a30" />
 
-      <Rolling lastMove={bench.lastMove}>
-        <StoneMold bench={bench} textures={textures} onTap={onTap} />
-      </Rolling>
+      {isCast ? (
+        // Stands in for the metal's light. If the number of lights changed, every surface would prepare again.
+        <pointLight intensity={0} />
+      ) : (
+        <Rolling lastMove={bench.lastMove}>
+          <StoneMold bench={bench} textures={textures} onTap={onTap} />
+        </Rolling>
+      )}
+      <FinishedRelic relic={bench.relic} isShown={isCast} isHot={bench.result !== null} />
       <SpareParts />
       {/* Plain ground to catch the shadow until the forge room arrives. */}
       <mesh position={[0, floor, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -61,8 +70,8 @@ export default function MoldScene({ bench, onTap, onFrameRate }: Props) {
   );
 }
 
-/** Keeps the whole mold in frame at any window size. */
-function ViewOfMold({ reach }: { reach: number }) {
+/** Keeps the whole mold in frame at any window size. `lift` raises it, as a share of the window's height. */
+function View({ reach, lift }: { reach: number; lift: number }) {
   const camera = useThree((state) => state.camera);
   const { width, height } = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -75,8 +84,8 @@ function ViewOfMold({ reach }: { reach: number }) {
     const distance = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) / fit;
     camera.position.copy(VIEW_FROM).multiplyScalar(distance);
     camera.lookAt(0, 0, 0);
-    camera.setViewOffset(width, height, 0, (isPhone ? 0.02 : -0.012) * height, width, height);
+    camera.setViewOffset(width, height, 0, ((isPhone ? 0.02 : -0.012) + lift) * height, width, height);
     invalidate();
-  }, [camera, width, height, reach, invalidate]);
+  }, [camera, width, height, reach, lift, invalidate]);
   return null;
 }

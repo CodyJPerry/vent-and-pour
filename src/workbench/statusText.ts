@@ -11,12 +11,17 @@ export function statusText(bench: Workbench): string {
     case 'pouring':
       return 'Pouring. Watch where the metal climbs.';
     case 'cast':
-      return `The pour worked. ${bench.relic.name} is cast.`;
+      return castText(bench);
     case 'failed':
       return failureText(bench);
     case 'planning':
       return bench.note || (isSmokeShowing(bench) ? smokeText(bench) : nextStepText(bench));
   }
+}
+
+function castText({ pours, relic }: Workbench): string {
+  if (pours === null) return `Cast in ${relic.metal}.`;
+  return pours === 1 ? 'Cast on the first pour.' : `Cast on pour ${pours}.`;
 }
 
 function failureText({ result }: Workbench): string {

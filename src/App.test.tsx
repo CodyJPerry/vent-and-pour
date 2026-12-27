@@ -99,7 +99,7 @@ describe('the shelf', () => {
     follow('Start with The Horseshoe');
     await showsHeading('The Horseshoe');
     castCurrentRelic();
-    await waitFor(() => expect(status()).toContain('is cast.'));
+    await waitFor(() => expect(status()).toContain('Cast on'));
     follow('Forge shelf');
     await showsHeading('Vent & Pour');
     expect(screen.getByText(/^1 of 8/)).toBeTruthy();
@@ -114,26 +114,41 @@ test('explains what to do when the browser cannot draw 3D', async () => {
   expect(screen.getByRole('link', { name: 'Forge shelf' })).toBeTruthy();
 });
 
-test('relics can be cast one after another, then the shelf remembers them', async () => {
+test('all eight relics can be cast in order, and the shelf fills up', { timeout: 60_000 }, async () => {
   const store = storeWith();
   render(<App store={store} />);
   follow('Start with The Horseshoe');
 
-  const names = ['The Horseshoe', 'The Crown', 'The Hammer', 'The Candlestand', 'The Gate Key'];
-  for (const [i, name] of names.slice(0, 4).entries()) {
+  for (const [i, { name }] of RELICS.entries()) {
     await showsHeading(name);
     expect(scene.current!.bench.holes).toEqual({ pour: null, vents: [] });
     expect(document.activeElement).toBe(screen.getByRole('application'));
     castCurrentRelic();
-    await waitFor(() => expect(status()).toContain(`${name} is cast.`));
-    follow(`Next: ${names[i + 1]}`);
+    await waitFor(() => expect(status()).toContain('Cast on the first pour.'));
+    follow(i < 7 ? `Next: ${RELICS[i + 1].name}` : 'See the full shelf');
   }
-  await showsHeading('The Gate Key');
-  fireEvent.keyDown(window, { key: 'Escape' });
   await showsHeading('Vent & Pour');
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
-  expect(screen.getByRole('link', { name: 'Next: The Gate Key' })).toBeTruthy();
-  expect([...store.current().finished]).toEqual(['horseshoe', 'crown', 'hammer', 'candle']);
+  expect(screen.getByText(/All eight relics are cast/)).toBeTruthy();
+  expect([...store.current().finished.keys()]).toEqual(RELICS.map(({ id }) => id));
+});
+
+test('a finished relic opens from the shelf, and can be cast again', async () => {
+  const store = createProgressStore(() => ({ getItem: () => '{"crown":3}', setItem: () => {} }));
+  render(<App store={store} />);
+  follow('The Crown Cast in bronze ✓'.replace(' ✓', ''));
+  await showsHeading('The Crown');
+  expect(status()).toBe('Cast on pour 3.');
+  expect(screen.getByRole('link', { name: 'Next: The Horseshoe' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Cast it again' }));
+  await screen.findByRole('button', { name: 'Pour' });
+  expect(location.hash).toBe('#/bench/crown');
+});
+
+test('the finished address of an unmade relic shows the shelf', async () => {
+  location.hash = '#/relic/dragon';
+  render(<App store={storeWith()} />);
+  await showsHeading('Vent & Pour');
 });
 
 test('casting the last unmade relic leads back to the shelf', async () => {
@@ -141,8 +156,8 @@ test('casting the last unmade relic leads back to the shelf', async () => {
   render(<App store={storeWith(...RELICS.slice(1).map(({ id }) => id))} />);
   await showsHeading('The Horseshoe');
   castCurrentRelic();
-  await waitFor(() => expect(status()).toContain('All eight relics are cast.'));
-  follow('See the shelf');
+  await waitFor(() => expect(status()).toBe('Cast on the first pour. That was the last one. The shelf is full.'));
+  follow('See the full shelf');
   await showsHeading('Vent & Pour');
 });
 

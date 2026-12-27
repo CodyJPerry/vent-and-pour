@@ -139,7 +139,7 @@ describe('pouring', () => {
   test('a good pour casts the relic and stops more changes', () => {
     const cast = play(towers, tap('0,1,0'), tap('2,1,0'), ...pour);
     expect(cast.phase).toBe('cast');
-    expect(statusText(cast)).toBe('The pour worked. The Test is cast.');
+    expect(statusText(cast)).toBe('Cast on the first pour.');
     expect(play(towers, tap('0,1,0'), tap('2,1,0'), ...pour, move('left'), tap('0,1,0'))).toEqual(cast);
   });
 

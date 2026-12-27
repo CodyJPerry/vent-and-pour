@@ -1,5 +1,5 @@
 import { type CSSProperties, useEffect, useRef } from 'react';
-import { benchAddress } from '../addresses';
+import { benchAddress, relicAddress } from '../addresses';
 import type { Progress } from '../progress';
 import { RELICS, type Relic, TIERS, nextUnmade } from '../relics';
 import { pictureOf } from './pictures';
@@ -59,7 +59,7 @@ function RelicLink({ relic, isFinished }: { relic: Relic; isFinished: boolean })
   const { file, width, height } = pictureOf(relic.id, isFinished ? 'metal' : 'wood');
   const size = { '--blocks-wide': width, '--blocks-high': height } as CSSProperties;
   return (
-    <a href={benchAddress(relic.id)}>
+    <a href={isFinished ? relicAddress(relic.id) : benchAddress(relic.id)}>
       <span className="stand">
         <img src={file} alt="" style={size} />
       </span>
@@ -85,6 +85,6 @@ function leadText(cast: number): string {
   if (cast === 0) {
     return 'Eight commissions are waiting. Each one starts as a carved pattern and a stone mold. Find where the metal goes in and the air gets out.';
   }
-  if (cast === RELICS.length) return 'All eight relics are cast. Pick any of them to cast it again.';
+  if (cast === RELICS.length) return 'All eight relics are cast. Pick any of them to look closer or print it.';
   return `${cast} of ${RELICS.length} relics cast. The rest are still wood.`;
 }

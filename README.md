@@ -2,7 +2,7 @@
 
 A short browser puzzle game. You are a dwarven moldmaker: tip a stone mold, drill a pour hole and vents, then watch the metal fill it or fail.
 
-**Status:** in progress. You can tip, cut, drill, blow smoke and pour. All eight relics open from the forge shelf, and the browser remembers which ones you've cast.
+**Status:** in progress. You can tip, cut, drill, blow smoke and pour. All eight relics open from the forge shelf, and the browser remembers which ones you've cast. Each finished relic can be downloaded as an STL file for 3D printing.
 
 ## Run it
 

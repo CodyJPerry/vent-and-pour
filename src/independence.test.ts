@@ -10,6 +10,7 @@ const IMPORT = /(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g;
 const logicFiles = [
   'relics.ts',
   'progress.ts',
+  'printFile.ts',
   'solver.ts',
   'workbench/benchState.ts',
   'workbench/fillTiming.ts',

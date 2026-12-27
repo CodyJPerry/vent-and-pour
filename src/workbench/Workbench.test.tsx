@@ -71,9 +71,11 @@ test('can be played from drilling to a cast relic, then started again', () => {
   expect(screen.getAllByRole<HTMLButtonElement>('button').every(({ disabled }) => disabled)).toBe(true);
   expect(screen.getByRole<HTMLInputElement>('slider').disabled).toBe(true);
   finishPouring();
-  expect(status()).toBe('The pour worked. The Test is cast.');
-  expect(onCast.mock.calls).toEqual([['test']]);
-  expect(button(/Tip left/).disabled).toBe(true);
+  expect(status()).toBe('Cast on the first pour.');
+  expect(onCast.mock.calls).toEqual([['test', 1]]);
+  expect(screen.queryByRole('button', { name: /Tip left/ })).toBeNull();
+  expect(screen.getByRole('img', { name: 'The Test, cast in bronze' })).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Next: The Other' }));
   expect(screen.getByRole('link', { name: 'Next: The Other' }).getAttribute('href')).toBe('#/next');
   fireEvent.click(button(/Cast it again/));
   expect(bench().phase).toBe('planning');
@@ -89,6 +91,10 @@ test('a failed pour says why, keeps the hole and can be tried again', () => {
   expect(onCast).not.toHaveBeenCalled();
   act(() => scene.current!.onTap('2,1,0'));
   expect(button(/Pour/).disabled).toBe(false);
+  fireEvent.click(button(/Pour/));
+  finishPouring();
+  expect(status()).toBe('Cast on pour 2.');
+  expect(onCast.mock.calls).toEqual([['test', 2]]);
 });
 
 test('reduced motion shows the result almost at once', () => {
@@ -106,6 +112,40 @@ test('smoke turns on and off with the button or B, and its advice is announced',
   expect(status()).toContain('Blow smoke to find the dead ends');
   press('b');
   expect(button(/Clear smoke/)).toBeTruthy();
+});
+
+describe('downloading', () => {
+  const cast = () => {
+    act(() => scene.current!.onTap('0,1,0'));
+    act(() => scene.current!.onTap('2,1,0'));
+    fireEvent.click(button(/Pour/));
+    finishPouring();
+  };
+
+  test('saves the print file, and says its name and size', () => {
+    const files: Blob[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      expect(this.download).toBe('test.stl');
+    });
+    URL.createObjectURL = (file) => `blob:${files.push(file as Blob)}`;
+    URL.revokeObjectURL = () => {};
+    cast();
+    fireEvent.click(button(/Download STL/));
+    expect(files).toHaveLength(1);
+    expect(files[0].size).toBeGreaterThan(84);
+    expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledOnce();
+    expect(screen.getByText('Look for test.stl in your downloads. It prints at 24 × 16 × 16 mm.')).toBeTruthy();
+    vi.restoreAllMocks();
+  });
+
+  test('says so when the file can’t be made', () => {
+    URL.createObjectURL = () => {
+      throw new Error('Blocked');
+    };
+    cast();
+    fireEvent.click(button(/Download STL/));
+    expect(screen.getByText(/The file couldn’t be made/)).toBeTruthy();
+  });
 });
 
 describe('keys', () => {
